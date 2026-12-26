@@ -110,10 +110,8 @@
     </div>
   </div>
 
-  <!-- STAGE CURTAIN BACKGROUND (PIXEL ART STYLE) -->
-  <!-- Left Side Drapes -->
+  <!-- STAGE CURTAIN BACKGROUND -->
   <div class="fixed left-0 top-20 bottom-0 w-12 md:w-24 z-30 pointer-events-none bg-[#3b060d]" style="background: linear-gradient(90deg, #1c0205 0%, #520912 60%, #30040a 100%); box-shadow: 5px 0 15px rgba(0,0,0,0.7); border-right: 3px solid #ffd79e33;"></div>
-  <!-- Right Side Drapes -->
   <div class="fixed right-0 top-20 bottom-0 w-12 md:w-24 z-30 pointer-events-none bg-[#3b060d]" style="background: linear-gradient(270deg, #1c0205 0%, #520912 60%, #30040a 100%); box-shadow: -5px 0 15px rgba(0,0,0,0.7); border-left: 3px solid #ffd79e33;"></div>
 
   <!-- MAIN THEATER SCREEN AND GAME AREA -->
@@ -180,7 +178,6 @@
   </main>
 
   <!-- BACKGROUND DECORATIVE ITEMS -->
-  <!-- Left Decorative Film Reel -->
   <div class="absolute bottom-28 left-28 hidden lg:block z-10 opacity-40">
     <svg class="w-16 h-16 animate-spin-slow" viewBox="0 0 100 100" fill="none">
       <circle cx="50" cy="50" r="45" stroke="#3a1d13" stroke-width="6" fill="#120407" />
@@ -192,7 +189,6 @@
     </svg>
   </div>
 
-  <!-- Right Decorative Film Reel -->
   <div class="absolute bottom-28 right-28 hidden lg:block z-10 opacity-40">
     <svg class="w-16 h-16 animate-spin-slow" style="animation-direction: reverse;" viewBox="0 0 100 100" fill="none">
       <circle cx="50" cy="50" r="45" stroke="#3a1d13" stroke-width="6" fill="#120407" />
@@ -204,30 +200,25 @@
     </svg>
   </div>
 
-  <!-- UPGRADED ANIMATED POPCORN MACHINE (BOTTOM LEFT CORNER) -->
+  <!-- POPCORN MACHINE -->
   <div class="fixed bottom-0 left-16 w-24 h-40 bg-gradient-to-t from-[#120204] to-[#3a060d] border-t-4 border-x-4 border-[#d97706] rounded-t-xl z-30 hidden sm:flex flex-col justify-end p-2 shadow-2xl">
-    
-    <!-- Transparent Glass Case featuring Popcorn Kettle -->
     <div class="h-24 w-full relative overflow-hidden bg-[#24050a] rounded border border-[#ffd79e]/30 flex flex-col justify-end items-center pb-2">
-      <!-- Metallic Popper Kettle -->
       <div class="w-10 h-7 bg-gradient-to-b from-[#9ca3af] to-[#4b5563] rounded-b-lg border-t-4 border-[#f59e0b] relative z-20">
-        <!-- Floating active popper particles -->
         <div class="absolute -top-3 left-2 w-2 h-2 bg-yellow-300 rounded-full pop-1"></div>
         <div class="absolute -top-4 left-4 w-2.5 h-2.5 bg-yellow-400 rounded-full pop-2"></div>
         <div class="absolute -top-2 left-6 w-2 h-2 bg-yellow-200 rounded-full pop-3"></div>
       </div>
-      <!-- Built-up popped corn on bottom -->
       <div class="absolute bottom-0 inset-x-0 h-4 bg-amber-400 opacity-90 rounded-t-md"></div>
     </div>
     <div class="text-[8px] text-[#ffd79e] tracking-widest font-bold text-center pt-2">POPCORN</div>
   </div>
 
-  <!-- Theater Seats Silhouette (Bottom Border) -->
+  <!-- Theater Seats Silhouette -->
   <div class="fixed bottom-0 inset-x-0 h-10 md:h-14 bg-repeat-x z-20 pointer-events-none opacity-95" style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;64&quot; height=&quot;40&quot; viewBox=&quot;0 0 64 40&quot;><path d=&quot;M8 16c4 0 6-3 6-6V6c0-3-2-6-6-6S2 3 2 6v4c0 3 2 6 6 6zm48 0c4 0 6-3 6-6V6c0-3-2-6-6-6s-6 3-6 6v4c0 3 2 6 6 6zM32 20c4 0 6-3 6-6v-4c0-3-2-6-6-6s-6 3-6 6v4c0 3 2 6 6 6z&quot; fill=&quot;%23080103&quot;/><rect x=&quot;0&quot; y=&quot;16&quot; width=&quot;64&quot; height=&quot;24&quot; fill=&quot;%23030001&quot;/></svg>'); background-size: 64px auto;"></div>
 
-  <!-- SCRIPT ENGINE -->
+  <!-- GAME SCRIPTS -->
   <script>
-    // Native Dynamic 8-bit Audio Engine
+    // Audio engine using Web Audio API
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
     function playSound(type) {
@@ -242,18 +233,16 @@
       const now = audioCtx.currentTime;
 
       if (type === 'correct') {
-        // Upward synth arpeggio sweep (Chiptune win!)
         osc.type = 'square';
-        osc.frequency.setValueAtTime(523.25, now); // C5
-        osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
-        osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
-        osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        osc.frequency.setValueAtTime(1046.50, now + 0.3);
         gainNode.gain.setValueAtTime(0.08, now);
         gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
         osc.start(now);
         osc.stop(now + 0.45);
       } else if (type === 'incorrect') {
-        // Classic descending 8-bit fail buzz
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(220, now);
         osc.frequency.exponentialRampToValueAtTime(80, now + 0.3);
@@ -262,9 +251,8 @@
         osc.start(now);
         osc.stop(now + 0.35);
       } else if (type === 'click') {
-        // Quick high-pitch retro click blip
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(587.33, now); // D5
+        osc.frequency.setValueAtTime(587.33, now);
         gainNode.gain.setValueAtTime(0.05, now);
         gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
         osc.start(now);
@@ -423,18 +411,57 @@
     const maxGuesses = 5;
     let guesses = [];
     let isGameOver = false;
+    let hasWon = false;
 
     let streak = parseInt(localStorage.getItem("emovle_streak") || "0");
     document.getElementById("streak-val").textContent = streak;
 
     const activeEmojisDiv = document.getElementById("active-emojis");
-    activeEmojisDiv.textContent = targetMovie.acts[0];
-
     const input = document.getElementById("guess-input");
     const suggestions = document.getElementById("suggestions");
     const submitBtn = document.getElementById("submit-btn");
     const guessesContainer = document.getElementById("guesses-container");
 
+    // SETUP INITIAL APP STATE AND AUTO-LOAD PREVIOUS SAVE GAME STATE
+    initGame();
+
+    function initGame() {
+      activeEmojisDiv.textContent = targetMovie.acts[0];
+      
+      // Load Today's State
+      const savedStateJSON = localStorage.getItem("emovle_daily_state");
+      if (savedStateJSON) {
+        const saved = JSON.parse(savedStateJSON);
+        // Only load if the day corresponds to today's date
+        if (saved.dayNumber === dayNumber) {
+          guesses = saved.guesses;
+          isGameOver = saved.isGameOver;
+          hasWon = saved.won;
+
+          // Re-render past guesses silently (no buzzer sound effects)
+          guesses.forEach(g => {
+            const isCorrect = g.toLowerCase() === targetMovie.title.toLowerCase();
+            const row = document.createElement("div");
+            row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center ${isCorrect ? 'bg-emerald-950 border border-emerald-500 text-emerald-300' : 'bg-red-950/80 border border-red-800 text-red-300'}`;
+            row.innerHTML = `<span>${g}</span> <span class="retro-font-numbers">${isCorrect ? '🏆 SOLVED' : '❌ WRONG'}</span>`;
+            guessesContainer.appendChild(row);
+          });
+
+          // Sync Screen Hints UI based on number of guesses
+          syncUIFromGuessesCount();
+
+          // If game was over, display end screen instantly
+          if (isGameOver) {
+            endGame(hasWon, true); // True represents silent mode
+          }
+        } else {
+          // If a new day occurs, wipe old non-streak daily storage
+          localStorage.removeItem("emovle_daily_state");
+        }
+      }
+    }
+
+    // Process input search suggestions
     input.addEventListener("input", () => {
       playSound('click');
       const val = input.value.trim().toLowerCase();
@@ -468,53 +495,84 @@
 
       const isCorrect = val.toLowerCase() === targetMovie.title.toLowerCase();
 
-      // Row elements instantiation
+      // Instantiating elements
       const row = document.createElement("div");
       row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center ${isCorrect ? 'bg-emerald-950 border border-emerald-500 text-emerald-300' : 'bg-red-950/80 border border-red-800 text-red-300'}`;
       row.innerHTML = `<span>${val}</span> <span class="retro-font-numbers">${isCorrect ? '🏆 SOLVED' : '❌ WRONG'}</span>`;
       guessesContainer.appendChild(row);
 
+      // Trigger respective sounds
       if (isCorrect) {
         playSound('correct');
         streak++;
         localStorage.setItem("emovle_streak", streak);
         document.getElementById("streak-val").textContent = streak;
-        endGame(true);
+        hasWon = true;
+        saveDailyState();
+        endGame(true, false);
       } else {
         playSound('incorrect');
-        // Incremental hint releases
-        if (guesses.length === 1) {
-          activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1];
-          document.getElementById("scr-year").classList.remove("opacity-25");
-          document.getElementById("scr-year-val").textContent = targetMovie.year;
-          document.getElementById("round-num").textContent = "2";
-          document.getElementById("unlock-hint-status").textContent = "ACT 2 UNLOCKED!";
-        } else if (guesses.length === 2) {
-          activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1] + " ➡️ " + targetMovie.acts[2];
-          document.getElementById("scr-genre").classList.remove("opacity-25");
-          document.getElementById("scr-genre-val").textContent = targetMovie.genre;
-          document.getElementById("round-num").textContent = "3";
-          document.getElementById("unlock-hint-status").textContent = "ACT 3 UNLOCKED!";
-        } else if (guesses.length === 3) {
-          document.getElementById("scr-actor").classList.remove("opacity-25");
-          document.getElementById("scr-actor-val").textContent = targetMovie.actor;
-          document.getElementById("round-num").textContent = "4";
-          document.getElementById("unlock-hint-status").textContent = "STAR ACTOR UNLOCKED!";
-        } else if (guesses.length === 4) {
-          document.getElementById("round-num").textContent = "5";
-          document.getElementById("unlock-hint-status").textContent = "FINAL BULLET!";
-        }
+        syncUIFromGuessesCount();
 
         if (guesses.length >= maxGuesses) {
           streak = 0;
           localStorage.setItem("emovle_streak", 0);
           document.getElementById("streak-val").textContent = 0;
-          endGame(false);
+          hasWon = false;
+          saveDailyState();
+          endGame(false, false);
+        } else {
+          saveDailyState();
         }
       }
     }
 
-    function endGame(won) {
+    function syncUIFromGuessesCount() {
+      const count = guesses.length;
+      if (count === 1) {
+        activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1];
+        document.getElementById("scr-year").classList.remove("opacity-25");
+        document.getElementById("scr-year-val").textContent = targetMovie.year;
+        document.getElementById("round-num").textContent = "2";
+        document.getElementById("unlock-hint-status").textContent = "ACT 2 UNLOCKED!";
+      } else if (count === 2) {
+        activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1] + " ➡️ " + targetMovie.acts[2];
+        document.getElementById("scr-genre").classList.remove("opacity-25");
+        document.getElementById("scr-genre-val").textContent = targetMovie.genre;
+        document.getElementById("round-num").textContent = "3";
+        document.getElementById("unlock-hint-status").textContent = "ACT 3 UNLOCKED!";
+      } else if (count === 3) {
+        activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1] + " ➡️ " + targetMovie.acts[2];
+        document.getElementById("scr-genre").classList.remove("opacity-25");
+        document.getElementById("scr-genre-val").textContent = targetMovie.genre;
+        document.getElementById("scr-actor").classList.remove("opacity-25");
+        document.getElementById("scr-actor-val").textContent = targetMovie.actor;
+        document.getElementById("round-num").textContent = "4";
+        document.getElementById("unlock-hint-status").textContent = "STAR ACTOR UNLOCKED!";
+      } else if (count >= 4) {
+        activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1] + " ➡️ " + targetMovie.acts[2];
+        document.getElementById("scr-genre").classList.remove("opacity-25");
+        document.getElementById("scr-genre-val").textContent = targetMovie.genre;
+        document.getElementById("scr-actor").classList.remove("opacity-25");
+        document.getElementById("scr-actor-val").textContent = targetMovie.actor;
+        document.getElementById("scr-year").classList.remove("opacity-25");
+        document.getElementById("scr-year-val").textContent = targetMovie.year;
+        document.getElementById("round-num").textContent = "5";
+        document.getElementById("unlock-hint-status").textContent = "FINAL ATTEMPT!";
+      }
+    }
+
+    function saveDailyState() {
+      const state = {
+        dayNumber: dayNumber,
+        guesses: guesses,
+        isGameOver: guesses.length >= maxGuesses || hasWon,
+        won: hasWon
+      };
+      localStorage.setItem("emovle_daily_state", JSON.stringify(state));
+    }
+
+    function endGame(won, silent = false) {
       isGameOver = true;
       document.getElementById("interactive-area").classList.add("hidden");
       const gameOver = document.getElementById("game-over");
