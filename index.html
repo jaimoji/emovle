@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emovle - The Daily Movie Emoji Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0f172a; color: #f8fafc; font-family: system-ui, sans-serif; }
+  </style>
+</head>
+<body class="flex flex-col items-center min-h-screen p-4">
+
+  <!-- Header -->
+  <header class="w-full max-w-md border-b border-slate-700 pb-3 mb-6 text-center">
+    <h1 class="text-3xl font-extrabold tracking-wider text-amber-400">EMOVLE 🎬</h1>
+    <p class="text-xs text-slate-400 mt-1">Guess the movie from the 3-Act story</p>
+  </header>
+
+  <!-- Game Container -->
+  <main class="w-full max-w-md flex flex-col gap-4">
+    
+    <!-- Emoji Storyboard (3 Acts) -->
+    <div class="bg-slate-800/80 rounded-xl p-4 border border-slate-700 flex flex-col gap-3">
+      
+      <!-- Act 1 -->
+      <div class="flex items-center justify-between bg-slate-900/60 p-3 rounded-lg border border-slate-700">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Act 1: Setup</span>
+        <span id="act1" class="text-2xl tracking-widest">❓ ❓ ❓</span>
+      </div>
+
+      <!-- Act 2 -->
+      <div id="act2-box" class="flex items-center justify-between bg-slate-900/60 p-3 rounded-lg border border-slate-700 opacity-40">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Act 2: Conflict</span>
+        <span id="act2" class="text-2xl tracking-widest">🔒 Locked</span>
+      </div>
+
+      <!-- Act 3 -->
+      <div id="act3-box" class="flex items-center justify-between bg-slate-900/60 p-3 rounded-lg border border-slate-700 opacity-40">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Act 3: Climax</span>
+        <span id="act3" class="text-2xl tracking-widest">🔒 Locked</span>
+      </div>
+    </div>
+
+    <!-- Hints Revealed -->
+    <div id="hints-container" class="hidden bg-slate-800/40 border border-slate-700/60 rounded-xl p-3 text-xs text-slate-300 flex flex-col gap-1">
+      <div id="hint-year" class="hidden">📅 <b>Release Year:</b> <span id="hint-year-val"></span></div>
+      <div id="hint-genre" class="hidden">🎭 <b>Genre:</b> <span id="hint-genre-val"></span></div>
+      <div id="hint-actor" class="hidden">⭐ <b>Starring:</b> <span id="hint-actor-val"></span></div>
+    </div>
+
+    <!-- Guesses History -->
+    <div id="guesses-list" class="flex flex-col gap-1.5 my-1"></div>
+
+    <!-- Input Box & Autocomplete -->
+    <div id="input-area" class="flex flex-col gap-2">
+      <div class="relative">
+        <input 
+          id="guess-input" 
+          type="text" 
+          placeholder="Type a movie title..." 
+          class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-amber-400"
+          autocomplete="off"
+        />
+        <div id="suggestions" class="absolute w-full bg-slate-900 border border-slate-700 rounded-lg mt-1 max-h-40 overflow-y-auto hidden z-10 text-sm"></div>
+      </div>
+      <button id="submit-btn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-lg transition-colors">
+        Submit Guess (<span id="attempts-left">5</span> left)
+      </button>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="game-over" class="hidden bg-slate-800 border border-amber-400/40 rounded-xl p-6 text-center flex flex-col gap-3">
+      <h2 id="result-title" class="text-2xl font-black"></h2>
+      <p id="result-desc" class="text-sm text-slate-300"></p>
+      <button id="share-btn" class="mt-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 px-6 rounded-lg transition-colors">
+        Share Score 📋
+      </button>
+    </div>
+
+  </main>
+
+  <script>
+    // --- 1. MOVIE DATABASE (Daily rotation based on date) ---
+    const MOVIES = [
+      {
+        title: "Titanic",
+        year: 1997,
+        genre: "Romance / Drama",
+        actor: "Leonardo DiCaprio",
+        acts: ["🚢 🧊 🌊", "🎨 💎 🖋️", "🎻 💔 🛶"]
+      },
+      {
+        title: "The Matrix",
+        year: 1999,
+        genre: "Sci-Fi / Action",
+        actor: "Keanu Reeves",
+        acts: ["💊 🕶️ 💻", "🥋 🕴️ 🔫", "📞 🏙️ 🕊️"]
+      },
+      {
+        title: "Jaws",
+        year: 1975,
+        genre: "Thriller / Adventure",
+        actor: "Roy Scheider",
+        acts: ["🏖️ 🏊‍♀️ 🩸", "🚤 🦈 ⚓", "🛶 🔫 💥"]
+      },
+      {
+        title: "Inception",
+        year: 2010,
+        genre: "Sci-Fi / Action",
+        actor: "Leonardo DiCaprio",
+        acts: ["😴 🌀 🏢", "✈️ 🏨 🥃", "🏔️ 📉 🔝"]
+      },
+      {
+        title: "The Lion King",
+        year: 1994,
+        genre: "Animation / Musical",
+        actor: "Matthew Broderick",
+        acts: ["🦁 🌅 👑", "🐗 🐒 🐛", "☁️ 🌩️ 🐾"]
+      }
+    ];
+
+    // Pick today's movie based on calendar day
+    const epoch = new Date(2024, 0, 1);
+    const today = new Date();
+    const dayNumber = Math.floor((today - epoch) / (1000 * 60 * 60 * 24));
+    const targetMovie = MOVIES[dayNumber % MOVIES.length];
+
+    const maxGuesses = 5;
+    let guesses = [];
+    let isGameOver = false;
+
+    // DOM Elements
+    const act1 = document.getElementById("act1");
+    const act2 = document.getElementById("act2");
+    const act3 = document.getElementById("act3");
+    const act2Box = document.getElementById("act2-box");
+    const act3Box = document.getElementById("act3-box");
+    const input = document.getElementById("guess-input");
+    const submitBtn = document.getElementById("submit-btn");
+    const suggestions = document.getElementById("suggestions");
+    const guessesList = document.getElementById("guesses-list");
+    const attemptsLeft = document.getElementById("attempts-left");
+    const gameOverBox = document.getElementById("game-over");
+    const resultTitle = document.getElementById("result-title");
+    const resultDesc = document.getElementById("result-desc");
+    const hintsContainer = document.getElementById("hints-container");
+
+    // Init Game
+    act1.textContent = targetMovie.acts[0];
+
+    // Autocomplete input
+    input.addEventListener("input", () => {
+      const val = input.value.trim().toLowerCase();
+      suggestions.innerHTML = "";
+      if (!val) { suggestions.classList.add("hidden"); return; }
+      
+      const matches = MOVIES.map(m => m.title).filter(t => t.toLowerCase().includes(val));
+      if (matches.length === 0) { suggestions.classList.add("hidden"); return; }
+
+      matches.forEach(title => {
+        const item = document.createElement("div");
+        item.className = "px-4 py-2 hover:bg-slate-800 cursor-pointer text-slate-200 border-b border-slate-800 last:border-none";
+        item.textContent = title;
+        item.onclick = () => { input.value = title; suggestions.classList.add("hidden"); };
+        suggestions.appendChild(item);
+      });
+      suggestions.classList.remove("hidden");
+    });
+
+    submitBtn.addEventListener("click", handleGuess);
+    input.addEventListener("keypress", (e) => { if (e.key === "Enter") handleGuess(); });
+
+    function handleGuess() {
+      if (isGameOver) return;
+      const guess = input.value.trim();
+      if (!guess) return;
+
+      guesses.push(guess);
+      input.value = "";
+      suggestions.classList.add("hidden");
+
+      const isCorrect = guess.toLowerCase() === targetMovie.title.toLowerCase();
+
+      // Render Guess History
+      const guessRow = document.createElement("div");
+      guessRow.className = `p-2.5 rounded-lg text-xs font-bold flex justify-between items-center ${isCorrect ? 'bg-emerald-950 border border-emerald-500 text-emerald-200' : 'bg-red-950/60 border border-red-800 text-red-200'}`;
+      guessRow.innerHTML = `<span>${guess}</span> <span>${isCorrect ? '✅ CORRECT' : '❌ INCORRECT'}</span>`;
+      guessesList.appendChild(guessRow);
+
+      // Progressive Hint Unlocks
+      hintsContainer.classList.remove("hidden");
+      if (guesses.length === 1) {
+        act2.textContent = targetMovie.acts[1];
+        act2Box.classList.remove("opacity-40");
+        document.getElementById("hint-year").classList.remove("hidden");
+        document.getElementById("hint-year-val").textContent = targetMovie.year;
+      } else if (guesses.length === 2) {
+        act3.textContent = targetMovie.acts[2];
+        act3Box.classList.remove("opacity-40");
+        document.getElementById("hint-genre").classList.remove("hidden");
+        document.getElementById("hint-genre-val").textContent = targetMovie.genre;
+      } else if (guesses.length === 3) {
+        document.getElementById("hint-actor").classList.remove("hidden");
+        document.getElementById("hint-actor-val").textContent = targetMovie.actor;
+      }
+
+      attemptsLeft.textContent = maxGuesses - guesses.length;
+
+      // Check Win / Loss
+      if (isCorrect) {
+        endGame(true);
+      } else if (guesses.length >= maxGuesses) {
+        endGame(false);
+      }
+    }
+
+    function endGame(won) {
+      isGameOver = true;
+      document.getElementById("input-area").classList.add("hidden");
+      gameOverBox.classList.remove("hidden");
+
+      if (won) {
+        resultTitle.textContent = "🎬 Scene Solved!";
+        resultTitle.className += " text-emerald-400";
+        resultDesc.textContent = `You identified ${targetMovie.title} in ${guesses.length} guess(es)!`;
+      } else {
+        resultTitle.textContent = "Cut! That's a Wrap ❌";
+        resultTitle.className += " text-red-400";
+        resultDesc.textContent = `The movie was: ${targetMovie.title} (${targetMovie.year})`;
+      }
+
+      // Share button listener
+      document.getElementById("share-btn").onclick = () => {
+        let grid = guesses.map(g => g.toLowerCase() === targetMovie.title.toLowerCase() ? "🟩" : "🟥").join("");
+        let shareText = `Emovle #${dayNumber}\n${won ? guesses.length : "X"}/${maxGuesses}\n${grid}\nPlay daily at: emovle.vercel.app`;
+        navigator.clipboard.writeText(shareText);
+        alert("Result copied to clipboard!");
+      };
+    }
+  </script>
+</body>
+</html>
