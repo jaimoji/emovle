@@ -8,9 +8,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
   
   <style>
-    /* Global Retro Gaming Styles */
     body {
-      background: radial-gradient(circle at center, #2e0814 0%, #0d0206 100%);
+      background-color: #0b0204;
       color: #ffd79e;
       font-family: 'Silkscreen', monospace;
       overflow-x: hidden;
@@ -20,21 +19,27 @@
       font-family: 'VT323', monospace;
     }
 
-    /* Scanlines effect for the screen */
-    .crt-screen {
-      position: relative;
-      background: radial-gradient(circle, #fbf2d5 0%, #e6d3a7 100%);
-      box-shadow: inset 0 0 40px rgba(0,0,0,0.4), 0 0 20px rgba(251, 242, 213, 0.2);
-    }
-    .crt-screen::after {
-      content: " ";
-      display: block;
-      position: absolute;
-      top: 0; left: 0; bottom: 0; right: 0;
-      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+    /* Global Scanlines & Screen Flicker Overlay */
+    .crt-global {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
       background-size: 100% 4px, 6px 100%;
       pointer-events: none;
-      z-index: 2;
+      z-index: 9999;
+    }
+
+    /* Screen projection light effect */
+    .crt-screen {
+      position: relative;
+      background: radial-gradient(circle, #fcf5df 0%, #d8c395 100%);
+      box-shadow: inset 0 0 35px rgba(0,0,0,0.5), 0 0 15px rgba(251, 242, 213, 0.25);
+    }
+
+    /* Curtain elements styling */
+    .curtain-top {
+      background: linear-gradient(180deg, #5c0c16 0%, #2e0207 100%);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.8);
     }
 
     /* Slow rotating Film Reel animation */
@@ -43,119 +48,129 @@
       100% { transform: rotate(360deg); }
     }
     .animate-spin-slow {
-      animation: spin-slow 20s linear infinite;
+      animation: spin-slow 25s linear infinite;
     }
 
-    /* Popcorn Kernel machine popping animation */
-    @keyframes pop-kernel {
-      0%, 100% { transform: translateY(0) scale(1); opacity: 0.8; }
-      50% { transform: translateY(-15px) translateX(random) scale(1.2); opacity: 1; }
+    /* Popcorn Machine Popping Kernels Animations */
+    @keyframes pop-kernel-1 {
+      0%, 100% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+      20% { opacity: 1; }
+      50% { transform: translate(-15px, -35px) scale(1.1); }
+      80% { transform: translate(-25px, 5px) scale(0.9); opacity: 1; }
+      95% { opacity: 0; }
     }
-    .popcorn-dot {
-      animation: pop-kernel 1.5s ease-in-out infinite;
+    @keyframes pop-kernel-2 {
+      0%, 100% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+      20% { opacity: 1; }
+      50% { transform: translate(15px, -45px) scale(1.2); }
+      80% { transform: translate(25px, 10px) scale(0.8); opacity: 1; }
+      95% { opacity: 0; }
+    }
+    @keyframes pop-kernel-3 {
+      0%, 100% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+      20% { opacity: 1; }
+      50% { transform: translate(0px, -50px) scale(1); }
+      80% { transform: translate(5px, 15px) scale(0.7); opacity: 1; }
+      95% { opacity: 0; }
     }
 
-    /* Screen flicker for theater immersion */
-    @keyframes flicker {
-      0%, 100% { opacity: 0.98; }
-      50% { opacity: 1; }
-    }
-    .screen-flicker {
-      animation: flicker 0.15s infinite;
-    }
+    .pop-1 { animation: pop-kernel-1 0.8s infinite ease-out; }
+    .pop-2 { animation: pop-kernel-2 1s infinite ease-out 0.2s; }
+    .pop-3 { animation: pop-kernel-3 1.2s infinite ease-out 0.5s; }
 
-    /* Retro tactile push buttons */
+    /* Touch/Push UI Button */
     .retro-btn {
-      box-shadow: 0 4px 0 #5f0f1a;
-      transition: all 0.1s ease;
+      box-shadow: 0 5px 0 #5c0f18;
+      transition: all 0.1s ease-in-out;
     }
     .retro-btn:active {
       transform: translateY(3px);
-      box-shadow: 0 1px 0 #5f0f1a;
-    }
-
-    .retro-input {
-      box-shadow: inset 0 3px 6px rgba(0,0,0,0.6);
+      box-shadow: 0 2px 0 #5c0f18;
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between min-h-screen relative pb-12">
+<body class="flex flex-col items-center justify-between min-h-screen relative pb-16 pt-24">
 
-  <!-- THEATER CURTAINS (TOP & SIDES) -->
-  <div class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#3a060d] to-[#1a0205] border-b-4 border-[#5f0e1a] flex items-center justify-between px-6 z-30 shadow-2xl">
+  <!-- GLOBAL SCANLINES FILTER -->
+  <div class="crt-global"></div>
+
+  <!-- THEATER VALANCE CURTAINS (TOP) -->
+  <div class="fixed inset-x-0 top-0 h-20 curtain-top border-b-4 border-[#ffd79e]/30 flex items-center justify-between px-6 z-40">
     <div class="flex items-center gap-2">
       <span class="text-xl">🎬</span>
       <h1 class="text-xl md:text-2xl font-bold tracking-widest text-[#ffd79e]">EMOVLE</h1>
     </div>
-    <div class="text-[10px] md:text-xs text-[#a37f55] tracking-widest hidden sm:block">
-      --- GUESS THE MOVIE WITH EMOJIS ---
+    <div class="text-[10px] md:text-xs text-[#a37f55] tracking-widest hidden md:block">
+      GUESS THE MOVIE WITH EMOJIS
     </div>
     <div class="flex gap-2">
-      <div class="bg-[#1f0509] border-2 border-[#5f0e1a] rounded px-3 py-1 text-xs flex items-center gap-1.5 text-[#ffd79e]">
+      <div class="bg-[#120204] border-2 border-[#5c0f18] rounded px-3 py-1 text-xs flex items-center gap-1.5 text-[#ffd79e]">
         <span>⭐</span> <span id="streak-val" class="retro-font-numbers text-lg">0</span>
       </div>
     </div>
   </div>
 
-  <!-- Decorative Drapery Borders for Left/Right Cinema Feel -->
-  <div class="absolute left-0 top-24 bottom-0 w-8 md:w-16 bg-gradient-to-r from-[#1c0306] to-[#420911] border-r border-[#5f0e1a] opacity-80 z-20 pointer-events-none"></div>
-  <div class="absolute right-0 top-24 bottom-0 w-8 md:w-16 bg-gradient-to-l from-[#1c0306] to-[#420911] border-l border-[#5f0e1a] opacity-80 z-20 pointer-events-none"></div>
+  <!-- STAGE CURTAIN BACKGROUND (PIXEL ART STYLE) -->
+  <!-- Left Side Drapes -->
+  <div class="fixed left-0 top-20 bottom-0 w-12 md:w-24 z-30 pointer-events-none bg-[#3b060d]" style="background: linear-gradient(90deg, #1c0205 0%, #520912 60%, #30040a 100%); box-shadow: 5px 0 15px rgba(0,0,0,0.7); border-right: 3px solid #ffd79e33;"></div>
+  <!-- Right Side Drapes -->
+  <div class="fixed right-0 top-20 bottom-0 w-12 md:w-24 z-30 pointer-events-none bg-[#3b060d]" style="background: linear-gradient(270deg, #1c0205 0%, #520912 60%, #30040a 100%); box-shadow: -5px 0 15px rgba(0,0,0,0.7); border-left: 3px solid #ffd79e33;"></div>
 
-  <!-- CENTRAL SCREEN CONTEXT -->
-  <main class="w-full max-w-2xl px-4 mt-28 flex flex-col items-center gap-6 z-10 relative">
-    
-    <!-- Screen Outer Stage/Frame -->
-    <div class="w-full bg-[#17090d] border-[8px] border-[#3a1d13] rounded-2xl p-4 shadow-[0_0_50px_rgba(0,0,0,0.8)] relative">
-      <div class="absolute top-2 left-1/2 transform -translate-x-1/2 bg-[#300c12] border border-[#521721] rounded px-4 py-0.5 text-[10px] text-[#ffd79e] tracking-widest font-bold">
+  <!-- MAIN THEATER SCREEN AND GAME AREA -->
+  <main class="w-full max-w-xl px-4 flex flex-col items-center gap-5 z-10">
+
+    <!-- Projection screen panel -->
+    <div class="w-full bg-[#1c080e] border-[6px] border-[#3a1d13] rounded-2xl p-4 shadow-[0_0_40px_rgba(0,0,0,0.9)] relative">
+      <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-[#520912] border-2 border-[#ffd79e]/50 rounded px-4 py-0.5 text-[9px] text-[#ffd79e] tracking-widest font-bold">
         ROUND <span id="round-num" class="retro-font-numbers text-sm">1</span> / 5
       </div>
 
-      <!-- Projection Screen -->
-      <div class="crt-screen screen-flicker rounded-lg p-6 md:p-10 flex flex-col items-center justify-center gap-6 border-4 border-[#120709] mt-3">
+      <!-- CRT Projection Display -->
+      <div class="crt-screen rounded-lg p-6 flex flex-col items-center justify-center gap-4 border-4 border-[#120709] mt-2 min-h-[220px]">
         
-        <!-- Emoji Acts Container -->
-        <div class="flex flex-col items-center gap-4 text-center select-none py-4">
-          <div id="active-emojis" class="text-5xl md:text-6xl filter drop-shadow-[0_4px_4px_rgba(0,0,0,0.25)] tracking-widest animate-bounce">
+        <!-- Animated Emoji Display -->
+        <div class="flex flex-col items-center gap-4 text-center select-none w-full">
+          <div id="active-emojis" class="text-4xl md:text-5xl filter drop-shadow-[0_4px_4px_rgba(0,0,0,0.3)] tracking-widest">
             🎬🍿⭐
           </div>
-          <div id="unlock-hint-status" class="text-[10px] md:text-xs text-[#523d24] font-bold tracking-widest mt-2 uppercase">
+          <div id="unlock-hint-status" class="text-[9px] md:text-[10px] text-[#42331c] font-bold tracking-widest uppercase">
             Start guessing to unlock Next Acts!
           </div>
         </div>
 
-        <!-- Inline Screen Stats (Only active when hints are visible) -->
-        <div id="screen-metadata" class="w-full border-t border-[#c6b185]/40 pt-4 text-xs font-bold text-[#44331d] flex flex-wrap justify-around gap-2 text-center">
-          <div id="scr-year" class="opacity-30">📅 YEAR: <span id="scr-year-val" class="retro-font-numbers text-base">????</span></div>
-          <div id="scr-genre" class="opacity-30">🎭 GENRE: <span id="scr-genre-val">????</span></div>
-          <div id="scr-actor" class="opacity-30">⭐ STAR: <span id="scr-actor-val">????</span></div>
+        <!-- Meta screen hints -->
+        <div id="screen-metadata" class="w-full border-t border-[#c6b185]/40 pt-3 text-[10px] font-bold text-[#44331d] flex flex-wrap justify-around gap-2 text-center">
+          <div id="scr-year" class="opacity-25">📅 YEAR: <span id="scr-year-val" class="retro-font-numbers text-sm">????</span></div>
+          <div id="scr-genre" class="opacity-25">🎭 GENRE: <span id="scr-genre-val">????</span></div>
+          <div id="scr-actor" class="opacity-25">⭐ STAR: <span id="scr-actor-val">????</span></div>
         </div>
       </div>
     </div>
 
-    <!-- Guesses Track Area -->
-    <div id="guesses-container" class="w-full max-w-md flex flex-col gap-1.5 my-1"></div>
+    <!-- Guesses Tracking Console -->
+    <div id="guesses-container" class="w-full max-w-md flex flex-col gap-1.5"></div>
 
-    <!-- Play Interaction Section -->
+    <!-- Active interactive area -->
     <div id="interactive-area" class="w-full max-w-md flex flex-col gap-3">
       <div class="relative">
         <input 
           id="guess-input" 
           type="text" 
           placeholder="Type your movie guess..." 
-          class="retro-input w-full bg-[#1b070c] border-2 border-[#5f0e1a] rounded-xl px-4 py-3 text-sm text-[#ffd79e] placeholder-[#6b313b] focus:outline-none focus:border-[#d97706] tracking-wider"
+          class="w-full bg-[#1c0205] border-2 border-[#5c0f18] rounded-xl px-4 py-3 text-sm text-[#ffd79e] placeholder-[#6b313b] focus:outline-none focus:border-[#d97706] tracking-wider"
           autocomplete="off"
         />
-        <div id="suggestions" class="absolute w-full bg-[#1b070c] border-2 border-[#5f0e1a] rounded-lg mt-1 max-h-40 overflow-y-auto hidden z-40 text-sm"></div>
+        <div id="suggestions" class="absolute w-full bg-[#1c0205] border-2 border-[#5c0f18] rounded-lg mt-1 max-h-40 overflow-y-auto hidden z-40 text-sm"></div>
       </div>
       
-      <button id="submit-btn" class="retro-btn w-full bg-[#991b1b] hover:bg-[#b91c1c] text-[#ffd79e] font-bold py-3.5 px-6 rounded-xl border-2 border-[#d97706] tracking-widest text-sm transition-colors">
+      <button id="submit-btn" class="retro-btn w-full bg-[#991b1b] hover:bg-[#b91c1c] text-[#ffd79e] font-bold py-3 px-6 rounded-xl border-2 border-[#d97706] tracking-widest text-xs">
         SUBMIT GUESS
       </button>
     </div>
 
-    <!-- Retro Win / Game Over Splash -->
-    <div id="game-over" class="hidden w-full max-w-md bg-[#250811] border-4 border-[#d97706] rounded-2xl p-6 text-center flex flex-col gap-4 shadow-2xl z-30">
-      <h2 id="result-title" class="text-2xl font-black tracking-widest"></h2>
+    <!-- End game display panel -->
+    <div id="game-over" class="hidden w-full max-w-md bg-[#250811] border-4 border-[#d97706] rounded-2xl p-5 text-center flex flex-col gap-3 shadow-2xl z-30">
+      <h2 id="result-title" class="text-xl font-black tracking-widest"></h2>
       <p id="result-desc" class="text-xs text-[#fca5a5] leading-relaxed"></p>
       <button id="share-btn" class="retro-btn w-full bg-emerald-700 hover:bg-emerald-600 text-[#ffd79e] font-bold py-3 rounded-xl border-2 border-[#6ee7b7] tracking-widest text-xs">
         SHARE SCORE 📋
@@ -164,11 +179,10 @@
 
   </main>
 
-  <!-- FOREGROUND AMBIENT THEATER DECORATIONS -->
-  
-  <!-- Left Column Film Reel -->
-  <div class="absolute bottom-24 left-10 hidden lg:block z-10 opacity-70">
-    <svg class="w-20 h-20 animate-spin-slow" viewBox="0 0 100 100" fill="none">
+  <!-- BACKGROUND DECORATIVE ITEMS -->
+  <!-- Left Decorative Film Reel -->
+  <div class="absolute bottom-28 left-28 hidden lg:block z-10 opacity-40">
+    <svg class="w-16 h-16 animate-spin-slow" viewBox="0 0 100 100" fill="none">
       <circle cx="50" cy="50" r="45" stroke="#3a1d13" stroke-width="6" fill="#120407" />
       <circle cx="50" cy="50" r="15" fill="#3a1d13" />
       <circle cx="50" cy="22" r="8" fill="#120407" />
@@ -178,9 +192,9 @@
     </svg>
   </div>
 
-  <!-- Right Column Film Reel -->
-  <div class="absolute bottom-24 right-10 hidden lg:block z-10 opacity-70">
-    <svg class="w-20 h-20 animate-spin-slow" style="animation-direction: reverse;" viewBox="0 0 100 100" fill="none">
+  <!-- Right Decorative Film Reel -->
+  <div class="absolute bottom-28 right-28 hidden lg:block z-10 opacity-40">
+    <svg class="w-16 h-16 animate-spin-slow" style="animation-direction: reverse;" viewBox="0 0 100 100" fill="none">
       <circle cx="50" cy="50" r="45" stroke="#3a1d13" stroke-width="6" fill="#120407" />
       <circle cx="50" cy="50" r="15" fill="#3a1d13" />
       <circle cx="50" cy="22" r="8" fill="#120407" />
@@ -190,25 +204,74 @@
     </svg>
   </div>
 
-  <!-- Interactive Retro Popcorn Machine (Bottom Left Corner) -->
-  <div class="fixed bottom-0 left-4 md:left-12 w-28 h-36 bg-gradient-to-t from-[#1a050a] to-[#3a060d] border-t-4 border-x-4 border-[#d97706] rounded-t-xl z-30 hidden sm:flex flex-col justify-end p-2 shadow-inner">
-    <!-- Popping kernels overlay -->
-    <div class="h-20 w-full relative overflow-hidden bg-[#2d0a11] rounded border border-[#5f0e1a] mb-1">
-      <div class="absolute bg-amber-400 w-2.5 h-2.5 rounded-full popcorn-dot" style="left: 15%; bottom: 10px; animation-delay: 0.1s;"></div>
-      <div class="absolute bg-amber-300 w-3 h-3 rounded-full popcorn-dot" style="left: 45%; bottom: 5px; animation-delay: 0.4s;"></div>
-      <div class="absolute bg-amber-500 w-2 h-2 rounded-full popcorn-dot" style="left: 70%; bottom: 15px; animation-delay: 0.8s;"></div>
-      <div class="absolute bg-amber-200 w-3.5 h-3.5 rounded-full popcorn-dot" style="left: 30%; bottom: 18px; animation-delay: 0.2s;"></div>
-      <div class="absolute bg-amber-400 w-2 h-2 rounded-full popcorn-dot" style="left: 80%; bottom: 8px; animation-delay: 0.6s;"></div>
+  <!-- UPGRADED ANIMATED POPCORN MACHINE (BOTTOM LEFT CORNER) -->
+  <div class="fixed bottom-0 left-16 w-24 h-40 bg-gradient-to-t from-[#120204] to-[#3a060d] border-t-4 border-x-4 border-[#d97706] rounded-t-xl z-30 hidden sm:flex flex-col justify-end p-2 shadow-2xl">
+    
+    <!-- Transparent Glass Case featuring Popcorn Kettle -->
+    <div class="h-24 w-full relative overflow-hidden bg-[#24050a] rounded border border-[#ffd79e]/30 flex flex-col justify-end items-center pb-2">
+      <!-- Metallic Popper Kettle -->
+      <div class="w-10 h-7 bg-gradient-to-b from-[#9ca3af] to-[#4b5563] rounded-b-lg border-t-4 border-[#f59e0b] relative z-20">
+        <!-- Floating active popper particles -->
+        <div class="absolute -top-3 left-2 w-2 h-2 bg-yellow-300 rounded-full pop-1"></div>
+        <div class="absolute -top-4 left-4 w-2.5 h-2.5 bg-yellow-400 rounded-full pop-2"></div>
+        <div class="absolute -top-2 left-6 w-2 h-2 bg-yellow-200 rounded-full pop-3"></div>
+      </div>
+      <!-- Built-up popped corn on bottom -->
+      <div class="absolute bottom-0 inset-x-0 h-4 bg-amber-400 opacity-90 rounded-t-md"></div>
     </div>
-    <div class="text-[9px] text-[#ffd79e] tracking-widest font-bold text-center border-t border-[#d97706]/30 pt-1">POPCORN</div>
+    <div class="text-[8px] text-[#ffd79e] tracking-widest font-bold text-center pt-2">POPCORN</div>
   </div>
 
-  <!-- Theater Seats (Bottom Foreground Frame) -->
-  <div class="fixed bottom-0 inset-x-0 h-10 md:h-14 bg-repeat-x z-20 pointer-events-none opacity-90" style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;64&quot; height=&quot;40&quot; viewBox=&quot;0 0 64 40&quot;><path d=&quot;M8 16c4 0 6-3 6-6V6c0-3-2-6-6-6S2 3 2 6v4c0 3 2 6 6 6zm48 0c4 0 6-3 6-6V6c0-3-2-6-6-6s-6 3-6 6v4c0 3 2 6 6 6zM32 20c4 0 6-3 6-6v-4c0-3-2-6-6-6s-6 3-6 6v4c0 3 2 6 6 6z&quot; fill=&quot;%230d0205&quot;/><rect x=&quot;0&quot; y=&quot;16&quot; width=&quot;64&quot; height=&quot;24&quot; fill=&quot;%23080103&quot;/></svg>'); background-size: 64px auto;">
-  </div>
+  <!-- Theater Seats Silhouette (Bottom Border) -->
+  <div class="fixed bottom-0 inset-x-0 h-10 md:h-14 bg-repeat-x z-20 pointer-events-none opacity-95" style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;64&quot; height=&quot;40&quot; viewBox=&quot;0 0 64 40&quot;><path d=&quot;M8 16c4 0 6-3 6-6V6c0-3-2-6-6-6S2 3 2 6v4c0 3 2 6 6 6zm48 0c4 0 6-3 6-6V6c0-3-2-6-6-6s-6 3-6 6v4c0 3 2 6 6 6zM32 20c4 0 6-3 6-6v-4c0-3-2-6-6-6s-6 3-6 6v4c0 3 2 6 6 6z&quot; fill=&quot;%23080103&quot;/><rect x=&quot;0&quot; y=&quot;16&quot; width=&quot;64&quot; height=&quot;24&quot; fill=&quot;%23030001&quot;/></svg>'); background-size: 64px auto;"></div>
 
-  <!-- GAME LOGIC SCRIPTS -->
+  <!-- SCRIPT ENGINE -->
   <script>
+    // Native Dynamic 8-bit Audio Engine
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'correct') {
+        // Upward synth arpeggio sweep (Chiptune win!)
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+        osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+        gainNode.gain.setValueAtTime(0.08, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      } else if (type === 'incorrect') {
+        // Classic descending 8-bit fail buzz
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(80, now + 0.3);
+        gainNode.gain.setValueAtTime(0.12, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (type === 'click') {
+        // Quick high-pitch retro click blip
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587.33, now); // D5
+        gainNode.gain.setValueAtTime(0.05, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+    }
+
     const MOVIES = [
       {
         title: "Titanic",
@@ -352,7 +415,6 @@
       }
     ];
 
-    // Pick dynamic puzzle of the day
     const epoch = new Date(2024, 0, 1);
     const today = new Date();
     const dayNumber = Math.floor((today - epoch) / (1000 * 60 * 60 * 24));
@@ -362,21 +424,19 @@
     let guesses = [];
     let isGameOver = false;
 
-    // Load Local Streak Data
     let streak = parseInt(localStorage.getItem("emovle_streak") || "0");
     document.getElementById("streak-val").textContent = streak;
 
-    // Set Initial Active Act Emojis
     const activeEmojisDiv = document.getElementById("active-emojis");
     activeEmojisDiv.textContent = targetMovie.acts[0];
 
-    // Autocomplete handling
     const input = document.getElementById("guess-input");
     const suggestions = document.getElementById("suggestions");
     const submitBtn = document.getElementById("submit-btn");
     const guessesContainer = document.getElementById("guesses-container");
 
     input.addEventListener("input", () => {
+      playSound('click');
       const val = input.value.trim().toLowerCase();
       suggestions.innerHTML = "";
       if (!val) { suggestions.classList.add("hidden"); return; }
@@ -386,9 +446,9 @@
 
       matches.forEach(title => {
         const item = document.createElement("div");
-        item.className = "px-4 py-2 hover:bg-[#3d0c15] cursor-pointer text-[#ffd79e] border-b border-[#2d0a11] last:border-none";
+        item.className = "px-4 py-2 hover:bg-[#520912] cursor-pointer text-[#ffd79e] border-b border-[#2d0a11] last:border-none";
         item.textContent = title;
-        item.onclick = () => { input.value = title; suggestions.classList.add("hidden"); };
+        item.onclick = () => { input.value = title; suggestions.classList.add("hidden"); playSound('click'); };
         suggestions.appendChild(item);
       });
       suggestions.classList.remove("hidden");
@@ -408,45 +468,49 @@
 
       const isCorrect = val.toLowerCase() === targetMovie.title.toLowerCase();
 
-      // Render Guess Event Row
+      // Row elements instantiation
       const row = document.createElement("div");
-      row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center ${isCorrect ? 'bg-emerald-950 border-2 border-emerald-500 text-emerald-300' : 'bg-red-950/80 border-2 border-red-800 text-red-300'}`;
-      row.innerHTML = `<span>${val}</span> <span class="retro-font-numbers">${isCorrect ? '🏆 SOLVED' : '❌ TRY AGAIN'}</span>`;
+      row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center ${isCorrect ? 'bg-emerald-950 border border-emerald-500 text-emerald-300' : 'bg-red-950/80 border border-red-800 text-red-300'}`;
+      row.innerHTML = `<span>${val}</span> <span class="retro-font-numbers">${isCorrect ? '🏆 SOLVED' : '❌ WRONG'}</span>`;
       guessesContainer.appendChild(row);
 
-      // Progressive Screen Reveal Logic
-      if (guesses.length === 1) {
-        activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1];
-        document.getElementById("scr-year").classList.remove("opacity-30");
-        document.getElementById("scr-year-val").textContent = targetMovie.year;
-        document.getElementById("round-num").textContent = "2";
-        document.getElementById("unlock-hint-status").textContent = "ACT 2 UNLOCKED!";
-      } else if (guesses.length === 2) {
-        activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1] + " ➡️ " + targetMovie.acts[2];
-        document.getElementById("scr-genre").classList.remove("opacity-30");
-        document.getElementById("scr-genre-val").textContent = targetMovie.genre;
-        document.getElementById("round-num").textContent = "3";
-        document.getElementById("unlock-hint-status").textContent = "ACT 3 UNLOCKED!";
-      } else if (guesses.length === 3) {
-        document.getElementById("scr-actor").classList.remove("opacity-30");
-        document.getElementById("scr-actor-val").textContent = targetMovie.actor;
-        document.getElementById("round-num").textContent = "4";
-        document.getElementById("unlock-hint-status").textContent = "ACTOR DETAILS UNLOCKED!";
-      } else if (guesses.length === 4) {
-        document.getElementById("round-num").textContent = "5";
-        document.getElementById("unlock-hint-status").textContent = "FINAL ATTEMPT RUNNING!";
-      }
-
       if (isCorrect) {
+        playSound('correct');
         streak++;
         localStorage.setItem("emovle_streak", streak);
         document.getElementById("streak-val").textContent = streak;
         endGame(true);
-      } else if (guesses.length >= maxGuesses) {
-        streak = 0;
-        localStorage.setItem("emovle_streak", 0);
-        document.getElementById("streak-val").textContent = 0;
-        endGame(false);
+      } else {
+        playSound('incorrect');
+        // Incremental hint releases
+        if (guesses.length === 1) {
+          activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1];
+          document.getElementById("scr-year").classList.remove("opacity-25");
+          document.getElementById("scr-year-val").textContent = targetMovie.year;
+          document.getElementById("round-num").textContent = "2";
+          document.getElementById("unlock-hint-status").textContent = "ACT 2 UNLOCKED!";
+        } else if (guesses.length === 2) {
+          activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1] + " ➡️ " + targetMovie.acts[2];
+          document.getElementById("scr-genre").classList.remove("opacity-25");
+          document.getElementById("scr-genre-val").textContent = targetMovie.genre;
+          document.getElementById("round-num").textContent = "3";
+          document.getElementById("unlock-hint-status").textContent = "ACT 3 UNLOCKED!";
+        } else if (guesses.length === 3) {
+          document.getElementById("scr-actor").classList.remove("opacity-25");
+          document.getElementById("scr-actor-val").textContent = targetMovie.actor;
+          document.getElementById("round-num").textContent = "4";
+          document.getElementById("unlock-hint-status").textContent = "STAR ACTOR UNLOCKED!";
+        } else if (guesses.length === 4) {
+          document.getElementById("round-num").textContent = "5";
+          document.getElementById("unlock-hint-status").textContent = "FINAL BULLET!";
+        }
+
+        if (guesses.length >= maxGuesses) {
+          streak = 0;
+          localStorage.setItem("emovle_streak", 0);
+          document.getElementById("streak-val").textContent = 0;
+          endGame(false);
+        }
       }
     }
 
@@ -462,19 +526,19 @@
       if (won) {
         title.textContent = "🏆 SOLVED!";
         title.className += " text-emerald-400";
-        desc.textContent = `Brilliant! You guessed ${targetMovie.title} in only ${guesses.length} try/tries today!`;
+        desc.textContent = `You cleared Today's screening! You got it in ${guesses.length}/${maxGuesses} tries.`;
       } else {
         title.textContent = "GAME OVER 🎬";
         title.className += " text-[#ef4444]";
-        desc.textContent = `Great effort, but the reels finished rolling! The film was: ${targetMovie.title} (${targetMovie.year})`;
+        desc.textContent = `The film stock has expired! Today's movie was: ${targetMovie.title} (${targetMovie.year})`;
       }
 
-      // Actionable Clipboard sharing
       document.getElementById("share-btn").onclick = () => {
+        playSound('click');
         let grid = guesses.map(g => g.toLowerCase() === targetMovie.title.toLowerCase() ? "🟩" : "🟥").join("");
         let text = `Emovle #${dayNumber}\nScore: ${won ? guesses.length : "X"}/${maxGuesses}\n${grid}\nPlay here: emovle.vercel.app`;
         navigator.clipboard.writeText(text);
-        alert("Scoreboards copied to clipboard! Share it in your group chats!");
+        alert("Clipboard updated! Share your theater triumph with your friends!");
       };
     }
   </script>
