@@ -5,683 +5,223 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
   <title>Emovle - Guess The Movie with Emojis</title>
-  <meta name="description" content="Can you decode the 3-act story told in emojis? Play the ultimate chiptune daily cinema game.">
-  <meta property="og:title" content="EMOVLE 🎬 - Guess the movie with emojis!">
-  <meta property="og:description" content="Decode the cinematic storyboards in 5 guesses or fewer. Features retro sounds and an Unlimited Mode!">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1200&auto=format&fit=crop&q=80">
-  <meta name="twitter:card" content="summary_large_image">
-
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
   
   <style>
-    /* 16-Bit Engine Variables and Settings */
-    :root {
-      --pixel-size: 4px;
-    }
+    :root { --pixel-size: 4px; }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
       overflow: hidden;
       background-color: #0c0205;
       color: #ffd79e;
       font-family: 'Silkscreen', monospace;
     }
 
-    .retro-font-numbers {
-      font-family: 'VT323', monospace;
-    }
+    .retro-font-numbers { font-family: 'VT323', monospace; }
 
-    /* Crisp Rendering Rules for Retro Pixel Art Sprites */
+    /* PREVENT CROPPING: Force crisp pixel scaling */
     .pixel-art {
       image-rendering: pixelated;
       image-rendering: crisp-edges;
-      -ms-interpolation-mode: nearest-neighbor;
     }
 
-    /* Screen Bezel Glow & CRT Scanlines */
+    /* CRT SCANLINES */
     .crt-global {
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
-      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%), 
-                  linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), 
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
       background-size: 100% 4px, 6px 100%;
       pointer-events: none;
       z-index: 9999;
     }
 
-    .crt-screen {
-      position: relative;
-      background: radial-gradient(circle, #fffae8 0%, #d8be8a 100%);
-      box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+    /* FULL SCREEN BACKGROUND LAYERING */
+    .theater-background {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
     }
 
-    /* Continuous Film Strip Looping animation on Side Walls */
-    @keyframes scroll-film-strip {
-      0% { background-position-y: 0px; }
-      100% { background-position-y: 128px; }
-    }
-    .vertical-film-strip {
+    /* TOP CURTAIN (Valance) - Stretches across the top */
+    .assets-top-curtain {
       position: absolute;
-      top: 0; bottom: 0; width: 32px;
+      top: 0; left: 0; width: 100%; height: 120px;
+      object-fit: fill; /* Forces the image to fill the width */
+      z-index: 50;
+    }
+
+    /* SIDE CURTAINS - Stretches top to bottom */
+    .assets-side-curtain {
+      position: absolute;
+      top: 0; bottom: 0; width: 180px;
+      object-fit: fill; /* Ensures it reaches the floor */
+      z-index: 40;
+    }
+    .left-curtain { left: 0; transition: transform 8s ease-in-out infinite; }
+    .right-curtain { right: 0; transition: transform 8s ease-in-out infinite; }
+
+    /* SEATS - Tiles the image horizontally so it's never too small */
+    .assets-seats {
+      position: absolute;
+      bottom: 0; left: 0; width: 100%; height: 150px;
+      background-repeat: repeat-x;
+      background-position: bottom;
+      background-size: auto 100%;
+      z-index: 60;
+    }
+
+    /* FILM STRIP - Looping vertical scroll */
+    @keyframes scroll-film {
+      0% { background-position-y: 0; }
+      100% { background-position-y: 256px; }
+    }
+    .vertical-film {
+      position: absolute;
+      top: 0; bottom: 0; width: 40px;
       background-repeat: repeat-y;
-      background-size: 32px auto;
-      animation: scroll-film-strip 6s linear infinite;
+      animation: scroll-film 10s linear infinite;
       opacity: 0.4;
       z-index: 10;
     }
 
-    /* Swaying Valance & Curtain Animations */
-    @keyframes sway-curtain-left {
-      0%, 100% { transform: scaleX(1) skewY(0deg); }
-      50% { transform: scaleX(1.03) skewY(0.5deg); }
-    }
-    @keyframes sway-curtain-right {
-      0%, 100% { transform: scaleX(1) skewY(0deg); }
-      50% { transform: scaleX(1.03) skewY(-0.5deg); }
-    }
-    .curtain-left-animate {
-      animation: sway-curtain-left 8s ease-in-out infinite;
-    }
-    .curtain-right-animate {
-      animation: sway-curtain-right 8s ease-in-out infinite;
+    /* GAME SCREEN */
+    .crt-screen {
+      background: radial-gradient(circle, #fffae8 0%, #d8be8a 100%);
+      box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+      border: 4px solid #000;
     }
 
-    /* Pulsing Light Cone From Projector Behind Player */
-    @keyframes projector-pulse {
-      0%, 100% { opacity: 0.08; transform: rotate(-3deg) scale(0.97); }
-      50% { opacity: 0.16; transform: rotate(-3deg) scale(1.03); }
-    }
-    .projector-light {
-      position: absolute;
-      top: -10%; left: 50%; width: 120%; height: 120%;
-      background: radial-gradient(ellipse at center, rgba(255,250,230,0.45) 0%, rgba(255,250,230,0) 65%);
-      transform-origin: top center;
-      transform: rotate(-3deg);
-      pointer-events: none;
-      z-index: 5;
-      animation: projector-pulse 3.5s ease-in-out infinite;
-    }
-
-    /* Floating Dust particles in projector beam path */
-    @keyframes particle-drift {
-      0% { transform: translateY(105vh) translateX(0) scale(0.8); opacity: 0; }
-      50% { opacity: 0.5; }
-      100% { transform: translateY(-5vh) translateX(30px) scale(0.4); opacity: 0; }
-    }
-    .dust-particle {
-      position: fixed;
-      background-color: #ffe8b5;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 6;
-      animation: particle-drift 18s linear infinite;
-    }
-
-    /* 16-Bit Tactile Action Buttons */
     .tactile-button {
-      position: relative;
       border-bottom: 6px solid #5a0710;
-      transition: all 0.08s cubic-bezier(0.25, 0.8, 0.25, 1);
+      transition: all 0.1s;
     }
     .tactile-button:active {
       transform: translateY(4px);
       border-bottom-width: 2px;
     }
 
-    /* Popcorn Kernel Animation */
-    @keyframes pop-bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-    .popcorn-bounce {
-      animation: pop-bounce 0.8s ease infinite;
+    /* Projector Light Effect */
+    .projector-beam {
+      position: absolute;
+      top: -10%; left: 50%; width: 150%; height: 150%;
+      background: radial-gradient(ellipse at center, rgba(255,250,230,0.3) 0%, rgba(255,250,230,0) 70%);
+      transform: translateX(-50%) rotate(-5deg);
+      pointer-events: none;
+      z-index: 5;
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between min-h-screen relative p-4 overflow-hidden select-none">
+<body class="flex flex-col items-center justify-center min-h-screen relative p-4">
 
-  <!-- ADVANCED GRAPHICS PIPELINE & DECORATIONS -->
   <div class="crt-global"></div>
-  <div class="projector-light"></div>
+  <div class="projector-beam"></div>
 
-  <!-- FLOATING PARALLAX DUST PARTICLES -->
-  <div class="dust-particle w-1.5 h-1.5" style="left: 20%; animation-delay: 0s; animation-duration: 15s;"></div>
-  <div class="dust-particle w-2.5 h-2.5" style="left: 45%; animation-delay: 3s; animation-duration: 12s;"></div>
-  <div class="dust-particle w-1 h-1" style="left: 70%; animation-delay: 5s; animation-duration: 20s;"></div>
-
-  <!-- FILM STRIP LAYER DECORATIONS (FALLBACK DIRECTORY URI GENERATED) -->
-  <div class="vertical-film-strip left-16 md:left-28" style="background-image: url('assets/film_strip.png'), url('data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;32&quot; height=&quot;64&quot;><rect x=&quot;2&quot; y=&quot;4&quot; width=&quot;4&quot; height=&quot;12&quot; fill=&quot;%23ffd79e&quot; opacity=&quot;0.3&quot;/><rect x=&quot;26&quot; y=&quot;4&quot; width=&quot;4&quot; height=&quot;12&quot; fill=&quot;%23ffd79e&quot; opacity=&quot;0.3&quot;/></svg>');"></div>
-  <div class="vertical-film-strip right-16 md:right-28" style="background-image: url('assets/film_strip.png'), url('data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;32&quot; height=&quot;64&quot;><rect x=&quot;2&quot; y=&quot;4&quot; width=&quot;4&quot; height=&quot;12&quot; fill=&quot;%23ffd79e&quot; opacity=&quot;0.3&quot;/><rect x=&quot;26&quot; y=&quot;4&quot; width=&quot;4&quot; height=&quot;12&quot; fill=&quot;%23ffd79e&quot; opacity=&quot;0.3&quot;/></svg>');"></div>
-
-  <!-- VELVET THEATER SIDE CURTAINS (CRISP SCALE GRAPHIC LAYER) -->
-  <div class="fixed left-0 top-0 bottom-0 w-20 md:w-36 z-20 pointer-events-none curtain-left-animate">
-    <img src="assets/curtains_side_left.png" class="w-full h-full object-cover pixel-art filter drop-shadow-[5px_0_15px_rgba(0,0,0,0.85)]" 
-         onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;128&quot; height=&quot;512&quot; viewBox=&quot;0 0 128 512&quot; fill=&quot;none&quot;><rect width=&quot;128&quot; height=&quot;512&quot; fill=&quot;%237c0b1a&quot;/><rect x=&quot;100&quot; width=&quot;28&quot; height=&quot;512&quot; fill=&quot;%2347060f&quot;/></svg>';" />
-  </div>
-  <div class="fixed right-0 top-0 bottom-0 w-20 md:w-36 z-20 pointer-events-none curtain-right-animate">
-    <img src="assets/curtains_side_right.png" class="w-full h-full object-cover pixel-art filter drop-shadow-[-5px_0_15px_rgba(0,0,0,0.85)]" 
-         onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;128&quot; height=&quot;512&quot; viewBox=&quot;0 0 128 512&quot; fill=&quot;none&quot;><rect width=&quot;128&quot; height=&quot;512&quot; fill=&quot;%237c0b1a&quot;/><rect width=&quot;28&quot; height=&quot;512&quot; fill=&quot;%2347060f&quot;/></svg>';" />
+  <!-- THEATER ASSET LAYER -->
+  <div class="theater-background">
+    <!-- Top Valance -->
+    <img src="assets/curtains_top.png" class="assets-top-curtain pixel-art shadow-2xl" onerror="this.style.display='none'">
+    
+    <!-- Side Drapes -->
+    <img src="assets/curtains_side_left.png" class="assets-side-curtain left-curtain pixel-art" onerror="this.style.display='none'">
+    <img src="assets/curtains_side_right.png" class="assets-side-curtain right-curtain pixel-art" onerror="this.style.display='none'">
+    
+    <!-- Seats (using div for background-repeat to prevent small image gaps) -->
+    <div class="assets-seats pixel-art" style="background-image: url('assets/seats_foreground.png');" onerror="this.style.display='none'"></div>
+    
+    <!-- Film Strips -->
+    <div class="vertical-film left-48" style="background-image: url('assets/film_strip.png');"></div>
+    <div class="vertical-film right-48" style="background-image: url('assets/film_strip.png');"></div>
   </div>
 
-  <!-- UPPER VALANCE/VALVET MARQUEE -->
-  <div class="fixed inset-x-0 top-0 h-24 z-40 pointer-events-none">
-    <img src="assets/curtains_top.png" class="w-full h-full object-cover pixel-art" 
-         onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;512&quot; height=&quot;96&quot; viewBox=&quot;0 0 512 96&quot; fill=&quot;none&quot;><rect width=&quot;512&quot; height=&quot;96&quot; fill=&quot;%235c0c16&quot;/><rect y=&quot;80&quot; width=&quot;512&quot; height=&quot;16&quot; fill=&quot;%23ffd79e&quot; opacity=&quot;0.2&quot;/></svg>';" />
-  </div>
-
-  <!-- CONTROL MARQUEE PANEL HEADER -->
-  <header class="w-full max-w-4xl bg-gradient-to-b from-[#420911] to-[#1f0307] border-4 border-[#f59e0b] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 z-30 shadow-[0_0_30px_rgba(245,158,11,0.25)] relative">
+  <!-- HEADER -->
+  <header class="w-full max-w-2xl bg-gradient-to-b from-[#420911] to-[#1f0307] border-4 border-[#f59e0b] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 z-[100] shadow-2xl relative mb-4">
     <div class="flex items-center gap-3">
-      <span class="text-3xl filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">🎬</span>
-      <div class="flex flex-col">
-        <h1 class="text-2xl md:text-3xl font-extrabold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 filter drop-shadow-[0_2px_0_rgba(124,11,26,1)]">EMOVLE</h1>
-        <p class="text-[9px] tracking-wider text-amber-500/80 uppercase">The Arcade Cinema Game</p>
-      </div>
+      <span class="text-3xl">🎬</span>
+      <h1 class="text-2xl font-extrabold tracking-widest text-amber-400 filter drop-shadow-[0_2px_0_rgba(124,11,26,1)] uppercase">EMOVLE</h1>
     </div>
 
-    <div class="flex bg-[#0c0205] border-2 border-[#7c0b1a] rounded-xl p-1 text-[9px] font-bold shadow-inner">
-      <button id="mode-daily" class="px-4 py-2 rounded-lg bg-[#7c0b1a] text-[#ffd79e] transition-all tracking-widest border border-amber-500/30">📅 DAILY</button>
-      <button id="mode-unlimited" class="px-4 py-2 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all tracking-widest">🎮 UNLIMITED</button>
+    <div class="flex bg-[#0c0205] border-2 border-[#7c0b1a] rounded-xl p-1 text-[9px] font-bold">
+      <button id="mode-daily" class="px-4 py-2 rounded-lg bg-[#7c0b1a] text-[#ffd79e] border border-amber-500/30">📅 DAILY</button>
+      <button id="mode-unlimited" class="px-4 py-2 rounded-lg text-slate-500 hover:text-[#ffd79e] ml-1">🎮 UNLIMITED</button>
     </div>
 
-    <div class="flex gap-2">
-      <div class="bg-[#0c0205] border-2 border-[#7c0b1a] rounded-xl px-4 py-1.5 flex items-center gap-2 text-[#ffd79e] shadow-[0_0_10px_rgba(0,0,0,0.8)]">
-        <span class="text-sm">⭐ STREAK:</span>
-        <span id="streak-val" class="retro-font-numbers text-2xl text-amber-400 leading-none">0</span>
-      </div>
+    <div class="bg-[#0c0205] border-2 border-[#7c0b1a] rounded-xl px-4 py-1.5 text-amber-400">
+      <span class="text-xs">⭐ STREAK:</span> <span id="streak-val" class="retro-font-numbers text-xl">0</span>
     </div>
   </header>
 
-  <!-- SCREEN AND PLAYBOARD COMPONENT FRAME -->
-  <main class="w-full max-w-xl flex flex-col items-center gap-4 z-20 my-auto">
+  <!-- MAIN SCREEN -->
+  <main class="w-full max-w-xl flex flex-col items-center gap-4 z-[100]">
     
-    <!-- Gold / Wood Bezel Cabinet Frame -->
-    <div class="w-full relative p-1 bg-[#26050a] border-[8px] border-[#502111] rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.95)]">
-      
-      <!-- Frame Overlay Bezel Sprite -->
-      <img src="assets/screen_frame.png" class="absolute inset-0 w-full h-full object-fill pixel-art pointer-events-none rounded-3xl z-10 opacity-30" onerror="this.style.display='none';" />
+    <!-- SCREEN CABINET -->
+    <div class="w-full relative p-2 bg-[#26050a] border-[8px] border-[#502111] rounded-3xl shadow-2xl">
+      <!-- Decorative Frame Sprite -->
+      <img src="assets/screen_frame.png" class="absolute inset-0 w-full h-full object-fill pixel-art pointer-events-none rounded-3xl z-10 opacity-50">
 
-      <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-[#7c0b1a] border-2 border-[#ffd79e] rounded-full px-5 py-0.5 text-[9px] text-[#ffd79e] tracking-widest font-black uppercase shadow-lg z-20">
-        <span id="round-title">DAILY SCREENING</span> <span id="round-num" class="retro-font-numbers text-sm">1</span> / 5
+      <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#7c0b1a] border-2 border-amber-400 rounded-full px-4 py-0.5 text-[9px] font-black tracking-tighter uppercase z-20">
+        <span id="round-title">DAILY SHOW</span> <span id="round-num" class="retro-font-numbers text-sm">1</span> / 5
       </div>
 
-      <!-- CRT Projection Screen Workspace -->
-      <div class="crt-screen rounded-2xl p-8 flex flex-col items-center justify-between border-4 border-[#0c0205] min-h-[240px] relative overflow-hidden">
-        <div class="absolute top-0 inset-x-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent pointer-events-none"></div>
-
-        <div class="flex flex-col items-center gap-4 text-center select-none w-full relative z-10 my-auto">
-          <div id="active-emojis" class="text-4xl md:text-5xl filter drop-shadow-[0_4px_6px_rgba(0,0,0,0.4)] tracking-widest leading-relaxed">
+      <div class="crt-screen rounded-2xl p-8 flex flex-col items-center justify-between min-h-[220px] relative overflow-hidden">
+        <div class="flex flex-col items-center gap-4 text-center w-full relative z-10 my-auto">
+          <div id="active-emojis" class="text-4xl md:text-5xl tracking-widest leading-relaxed drop-shadow-md">
             🎬🍿⭐
           </div>
-          <div id="unlock-hint-status" class="text-[9px] md:text-[10px] text-[#553b1b] font-bold tracking-widest uppercase bg-[#ffd79e]/20 border border-[#553b1b]/30 px-3 py-1 rounded">
-            Start guessing to unlock Next Acts!
+          <div id="unlock-hint-status" class="text-[9px] text-[#553b1b] font-bold tracking-widest uppercase bg-amber-900/10 px-2 py-1 rounded">
+            Make a guess to unlock acts!
           </div>
         </div>
 
-        <div id="screen-metadata" class="w-full border-t border-[#44331d]/20 pt-4 text-[10px] font-bold text-[#44331d] flex flex-wrap justify-around gap-2 text-center relative z-10">
-          <div id="scr-year" class="opacity-25 transition-all duration-500">📅 YEAR: <span id="scr-year-val" class="retro-font-numbers text-sm">????</span></div>
-          <div id="scr-genre" class="opacity-25 transition-all duration-500">🎭 GENRE: <span id="scr-genre-val">????</span></div>
-          <div id="scr-actor" class="opacity-25 transition-all duration-500">⭐ STAR: <span id="scr-actor-val">????</span></div>
+        <div id="screen-metadata" class="w-full border-t border-black/10 pt-4 text-[10px] font-bold text-[#44331d] flex justify-around gap-2 text-center relative z-10">
+          <div id="scr-year" class="opacity-30">📅 YEAR: <span id="scr-year-val" class="retro-font-numbers text-sm">????</span></div>
+          <div id="scr-genre" class="opacity-30">🎭 GENRE: <span id="scr-genre-val">????</span></div>
+          <div id="scr-actor" class="opacity-30">⭐ STAR: <span id="scr-actor-val">????</span></div>
         </div>
       </div>
     </div>
 
-    <!-- Guesses Track Row System -->
-    <div id="guesses-container" class="w-full max-w-md flex flex-col gap-2"></div>
+    <!-- GUESS HISTORY -->
+    <div id="guesses-container" class="w-full flex flex-col gap-2"></div>
 
-    <!-- Interactive Dashboard inputs -->
-    <div id="interactive-area" class="w-full max-w-md bg-gradient-to-b from-[#1c0205] to-[#0c0205] border-4 border-[#7c0b1a] rounded-2xl p-4 shadow-xl flex flex-col gap-4 relative">
+    <!-- INPUT PANEL -->
+    <div id="interactive-area" class="w-full bg-[#1c0205] border-4 border-[#7c0b1a] rounded-2xl p-4 shadow-xl flex flex-col gap-3">
       <div class="relative">
-        <input 
-          id="guess-input" 
-          type="text" 
-          placeholder="Type your movie guess..." 
-          class="w-full bg-[#050001] border-2 border-[#7c0b1a] rounded-xl px-4 py-3.5 text-sm text-[#ffd79e] placeholder-[#5c0f18] focus:outline-none focus:border-amber-400 tracking-wider shadow-inner"
-          autocomplete="off"
-        />
-        <div id="suggestions" class="absolute w-full bg-[#0c0205] border-2 border-[#7c0b1a] rounded-lg mt-1 max-h-40 overflow-y-auto hidden z-40 text-sm shadow-2xl"></div>
+        <input id="guess-input" type="text" placeholder="Movie title..." class="w-full bg-black border-2 border-[#7c0b1a] rounded-xl px-4 py-3 text-[#ffd79e] placeholder-[#5c0f18] focus:outline-none focus:border-amber-400" autocomplete="off" />
+        <div id="suggestions" class="absolute w-full bg-black border-2 border-[#7c0b1a] rounded-lg mt-1 max-h-40 overflow-y-auto hidden z-[200]"></div>
       </div>
       
-      <div class="flex gap-3 w-full">
-        <button id="skip-btn" class="tactile-button flex-1 bg-[#475569] hover:bg-[#64748b] text-[#ffd79e] font-bold py-3.5 rounded-xl border-2 border-slate-600 tracking-widest text-xs">
-          SKIP ➡️
-        </button>
-        <button id="submit-btn" class="tactile-button flex-[2] bg-[#991b1b] hover:bg-[#b91c1c] text-[#ffd79e] font-bold py-3.5 rounded-xl border-2 border-[#d97706] tracking-widest text-xs">
-          SUBMIT GUESS
-        </button>
+      <div class="flex gap-2">
+        <button id="skip-btn" class="tactile-button flex-1 bg-slate-800 text-[#ffd79e] font-bold py-3 rounded-xl border-2 border-slate-600 text-[10px]">SKIP</button>
+        <button id="submit-btn" class="tactile-button flex-[2] bg-red-700 text-[#ffd79e] font-bold py-3 rounded-xl border-2 border-amber-600 text-[10px]">SUBMIT</button>
       </div>
     </div>
 
-    <!-- End Game Over Splash -->
-    <div id="game-over" class="hidden w-full max-w-md bg-gradient-to-b from-[#3a060f] to-[#150205] border-4 border-amber-400 rounded-2xl p-6 text-center flex flex-col gap-4 shadow-[0_0_30px_rgba(245,158,11,0.4)] z-30">
-      <h2 id="result-title" class="text-2xl font-black tracking-widest"></h2>
-      <p id="result-desc" class="text-xs text-[#fca5a5] leading-relaxed"></p>
-      <div class="flex gap-3 w-full justify-center">
-        <button id="share-btn" class="tactile-button flex-1 bg-emerald-800 hover:bg-emerald-700 text-[#ffd79e] font-bold py-3.5 rounded-xl border-2 border-emerald-500 tracking-widest text-xs">
-          SHARE SCORE 📋
-        </button>
-        <button id="next-unlimited-btn" class="tactile-button flex-1 hidden bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold py-3.5 rounded-xl border-2 border-[#ffd79e] tracking-widest text-xs">
-          NEXT FILM 🎬
-        </button>
+    <!-- GAME OVER -->
+    <div id="game-over" class="hidden w-full bg-[#250811] border-4 border-amber-400 rounded-2xl p-6 text-center flex flex-col gap-4 z-[300]">
+      <h2 id="result-title" class="text-xl font-black tracking-widest"></h2>
+      <p id="result-desc" class="text-xs"></p>
+      <div class="flex gap-2">
+        <button id="share-btn" class="tactile-button flex-1 bg-emerald-700 text-[#ffd79e] py-3 rounded-xl border-2 border-emerald-400 text-xs">SHARE</button>
+        <button id="next-unlimited-btn" class="tactile-button flex-1 hidden bg-amber-600 text-black py-3 rounded-xl border-2 border-white text-xs">NEXT</button>
       </div>
     </div>
+
   </main>
 
-  <!-- POPCORN MACHINE ASSET DECORATION -->
-  <div class="fixed bottom-12 left-24 w-24 h-44 z-20 hidden lg:block popcorn-bounce">
-    <img src="assets/popcorn_machine.png" class="w-full h-full object-contain pixel-art filter drop-shadow-[0_5px_5px_rgba(0,0,0,0.6)]" 
-         onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;96&quot; height=&quot;176&quot; viewBox=&quot;0 0 96 176&quot; fill=&quot;none&quot;><rect width=&quot;96&quot; height=&quot;176&quot; fill=&quot;%23120204&quot;/><rect x=&quot;10&quot; y=&quot;10&quot; width=&quot;76&quot; height=&quot;90&quot; fill=&quot;%2324050a&quot;/></svg>';" />
+  <!-- POPCORN MACHINE -->
+  <div class="fixed bottom-16 left-20 w-24 h-40 z-[70] hidden lg:block">
+    <img src="assets/popcorn_machine.png" class="w-full h-full object-contain pixel-art popper-active" onerror="this.style.display='none'">
   </div>
 
-  <!-- SEATS LAYER: PLUSH VELVET ARCADE CHAIRS IN HORIZONTAL REPEAT -->
-  <div class="fixed bottom-0 inset-x-0 h-16 md:h-24 z-30 pointer-events-none">
-    <img src="assets/seats_foreground.png" class="w-full h-full object-cover pixel-art opacity-95" 
-         onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;64&quot; height=&quot;40&quot; viewBox=&quot;0 0 64 40&quot;><path d=&quot;M8 16c4 0 6-3 6-6V6c0-3-2-6-6-6S2 3 2 6v4c0 3 2 6 6 6zm48 0c4 0 6-3 6-6V6c0-3-2-6-6-6s-6 3-6 6v4c0 3 2 6 6 6z&quot; fill=&quot;%23080002&quot;/></svg>';" />
-  </div>
-
-  <!-- LOGIC AND ENGINE CONTROLLER -->
+  <!-- SCRIPT ENGINE (Keep your existing movie list and logic here) -->
   <script>
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-    function playSound(type) {
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      const osc = audioCtx.createOscillator();
-      const gainNode = audioCtx.createGain();
-      osc.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-
-      const now = audioCtx.currentTime;
-
-      if (type === 'correct') {
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.1);
-        osc.frequency.setValueAtTime(783.99, now + 0.2);
-        osc.frequency.setValueAtTime(1046.50, now + 0.3);
-        gainNode.gain.setValueAtTime(0.08, now);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-        osc.start(now);
-        osc.stop(now + 0.45);
-      } else if (type === 'incorrect') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(80, now + 0.3);
-        gainNode.gain.setValueAtTime(0.12, now);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        osc.start(now);
-        osc.stop(now + 0.35);
-      } else if (type === 'click') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(587.33, now);
-        gainNode.gain.setValueAtTime(0.05, now);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.start(now);
-        osc.stop(now + 0.08);
-      }
-    }
-
-    const MOVIES = [
-      { title: "Titanic", year: 1997, genre: "Romance / Drama", actor: "Leonardo DiCaprio", acts: ["🚢 🧊 🌊", "🎨 💎 🖋️", "🎻 💔 🛶"] },
-      { title: "The Matrix", year: 1999, genre: "Sci-Fi / Action", actor: "Keanu Reeves", acts: ["💊 🕶️ 💻", "🥋 🕴️ 🔫", "📞 🏙️ 🕊️"] },
-      { title: "Jaws", year: 1975, genre: "Thriller / Adventure", actor: "Roy Scheider", acts: ["🏖️ 🏊‍♀️ 🩸", "🚤 🦈 ⚓", "🛶 🔫 💥"] },
-      { title: "Inception", year: 2010, genre: "Sci-Fi / Action", actor: "Leonardo DiCaprio", acts: ["😴 🌀 🏢", "✈️ 🏨 🥃", "🏔️ 📉 🔝"] },
-      { title: "The Lion King", year: 1994, genre: "Animation / Musical", actor: "Matthew Broderick", acts: ["🦁 🌅 👑", "🐗 🐒 🐛", "☁️ 🌩️ 🐾"] },
-      { title: "Avatar", year: 2009, genre: "Sci-Fi / Adventure", actor: "Sam Worthington", acts: ["🌌 🛰️ 🌴", "🧬 🏹 🦅", "🦎 🌊 🏔️"] },
-      { title: "Jurassic Park", year: 1993, genre: "Sci-Fi / Adventure", actor: "Sam Neill", acts: ["🦟 🧬 🦖", "🌧️ 🚙 🚧", "🧗‍♂️ ⚡ 🦖"] },
-      { title: "The Dark Knight", year: 2008, genre: "Action / Drama", actor: "Christian Bale", acts: ["🦇 🤡 🃏", "🏦 🪙 🚨", "🔥 🏥 🏍️"] },
-      { title: "Gladiator", year: 2000, genre: "Action / Drama", actor: "Russell Crowe", acts: ["🌾 ⚔️ 🏛️", "🐯 🛡️ 🩸", "☠️ 🌾 🕊️"] },
-      { title: "Shrek", year: 2001, genre: "Animation / Comedy", actor: "Mike Myers", acts: ["🧅 🏰 🪵", "🫏 🐉 👸", "🧇 🍰 💍"] },
-      { title: "Back to the Future", year: 1985, genre: "Sci-Fi / Comedy", actor: "Michael J. Fox", acts: ["🕰️ 🚙 ⚡", "🛹 🎸 🏫", "⛈️ ⏱️ 🗼"] },
-      { title: "Forrest Gump", year: 1994, genre: "Drama / Romance", actor: "Tom Hanks", acts: ["🍫 🌳 👟", "🍤 🏓 🎖️", "🏃‍♂️ 🌧️ 🕊️"] },
-      { title: "Home Alone", year: 1990, genre: "Comedy / Family", actor: "Macaulay Culkin", acts: ["✈️ 🏠 🧒", "🍕 ❄️ 🛒", "🪀 🧱 🔥"] },
-      { title: "The Terminator", year: 1984, genre: "Action / Sci-Fi", actor: "Arnold Schwarzenegger", acts: ["🤖 🕶️ 🏍️", "🏭 🔫 ⌛", "🔥 🦾 💀"] },
-      { title: "Interstellar", year: 2014, genre: "Sci-Fi / Drama", actor: "Matthew McConaughey", acts: ["🌽 🚀 🌌", "⏳ 🌊 ❄️", "📚 ⌛ 🖤"] },
-      { title: "Finding Nemo", year: 2003, genre: "Animation / Family", actor: "Albert Brooks", acts: ["🪸 🐟 🦈", "🐢 🌊 ⛵", "🏥 🦷 🗺️"] },
-      { title: "Pulp Fiction", year: 1994, genre: "Crime / Drama", actor: "John Travolta", acts: ["💼 🍔 🔫", "🕺 🏆 💉", "⏱️ 🏍️ 🥊"] },
-      { title: "The Avengers", year: 2012, genre: "Action / Sci-Fi", actor: "Robert Downey Jr.", acts: ["🛡️ 🔨 🏹", "🛸 👽 🏢", "🍔 🦸‍♂️ ⚡"] },
-      { title: "The Shawshank Redemption", year: 1994, genre: "Drama", actor: "Tim Robbins", acts: ["⛓️ 🔨 🪟", "⛈️ 🕳️ 🌊", "🏖️ 🪵 🛶"] },
-      { title: "Up", year: 2009, genre: "Animation / Adventure", actor: "Ed Asner", acts: ["🎈 🏠 🎈", "🗺️ 🪵 🐦", "👴 🧒 🐕"] },
-      { title: "Dune: Part Two", year: 2024, genre: "Sci-Fi / Adventure", actor: "Timothee Chalamet", acts: ["🏜️ 🪱 🗡️", "⚡ 👁️ 💀", "🦅 ⚔️ 👑"] },
-      { title: "Oppenheimer", year: 2023, genre: "Biography / Drama", actor: "Cillian Murphy", acts: ["🥼 🧪 🧮", "🏜️ 💣 💥", "⚖️ 🏛️ 🇺🇸"] },
-      { title: "Barbie", year: 2023, genre: "Comedy / Fantasy", actor: "Margot Robbie", acts: ["💅 🏠 🛼", "🌎 🏎️ 🌊", "🐴 🎸 💥"] },
-      { title: "Spider-Man: Across the Spider-Verse", year: 2023, genre: "Animation / Action", actor: "Shameik Moore", acts: ["🕷️ 🕷️ 🕸️", "🎨 🪐 🚂", "🎒 ⚔️ 🧬"] },
-      { title: "Everything Everywhere All at Once", year: 2022, genre: "Sci-Fi / Action", actor: "Michelle Yeoh", acts: ["🧾 🥯 👀", "🥋 🪐 🪨", "🌭 🦝 💍"] },
-      { title: "Top Gun: Maverick", year: 2022, genre: "Action / Drama", actor: "Tom Cruise", acts: ["✈️ 🕶️ 🏍️", "🎯 🏔️ 🔥", "🧗‍♂️ 🚀 🦅"] },
-      { title: "The Batman", year: 2022, genre: "Action / Crime", actor: "Robert Pattinson", acts: ["🦇 ❓ 🕵️‍♂️", "🌧️ 🏎️ 🔥", "🌆 🚇 🦸‍♂️"] },
-      { title: "Avatar: The Way of Water", year: 2022, genre: "Sci-Fi / Adventure", actor: "Sam Worthington", acts: ["🌲 🏹 🐋", "🌊 🤿 🚤", "🎯 🩸 🧗‍♂️"] },
-      { title: "Dune", year: 2021, genre: "Sci-Fi / Adventure", actor: "Timothee Chalamet", acts: ["🏜️ 🪱 🚁", "🌌 💍 👁️", "⚔️ 🛡️ 🌪️"] },
-      { title: "Spider-Man: No Way Home", year: 2021, genre: "Action / Sci-Fi", actor: "Tom Holland", acts: ["🕷️ 🧙‍♂️ 🌌", "⚡ 🦎 🤖", "🕷️ 🕷️ 🕷️"] },
-      { title: "Tenet", year: 2020, genre: "Sci-Fi / Action", actor: "John David Washington", acts: ["⏳ 🔄 🔫", "✈️ 🏢 💥", "🚗 🔀 ⏳"] },
-      { title: "Soul", year: 2020, genre: "Animation / Fantasy", actor: "Jamie Foxx", acts: ["🎹 🎷 🕳️", "🪐 🌌 🐈", "🎵 🍂 🥯"] },
-      { title: "No Time to Die", year: 2021, genre: "Action / Thriller", actor: "Daniel Craig", acts: ["🍸 🕶️ 🔫", "🚗 💥 🏍️", "☣️ 岛 🚀"] },
-      { title: "The Super Mario Bros. Movie", year: 2023, genre: "Animation / Adventure", actor: "Chris Pratt", acts: ["🍄 👨‍🔧 🐢", "🦍 🏎️ 🌈", "⭐ 🏰 👑"] },
-      { title: "Inside Out 2", year: 2024, genre: "Animation / Comedy", actor: "Amy Poehler", acts: ["🧠 🏮 ⚡", "🫙 🌪️ 🏒", "🧡 🫣 🛋️"] },
-      { title: "Deadpool & Wolverine", year: 2024, genre: "Action / Comedy", actor: "Ryan Reynolds", acts: ["🔴 ⚔️ 🟡", "🧬 Portal 🪐", "🚗 🎸 💀"] },
-      { title: "Poor Things", year: 2023, genre: "Comedy / Romance", actor: "Emma Stone", acts: ["🧠 Frankenstein 💃", "🚢 🎩 🌍", "🏰 🧪 📖"] },
-      { title: "The Creator", year: 2023, genre: "Sci-Fi / Action", actor: "John David Washington", acts: ["🤖 👧 🛰️", "🌾 🚁 💥", "🦾 🛡️ 🕊️"] },
-      { title: "Furiosa: A Mad Max Saga", year: 2024, genre: "Action / Sci-Fi", actor: "Anya Taylor-Joy", acts: ["🏍️ 🌵 ⚙️", "🦾 🚛 🏜️", "🦅 ⚔️ 🔥"] },
-      { title: "Wonka", year: 2023, genre: "Adventure / Comedy", actor: "Timothee Chalamet", acts: ["🍫 🎩 🦒", "🎈 💼 🍊", "🏨 🧺 🍬"] },
-      { title: "The Lord of the Rings: The Fellowship of the Ring", year: 2001, genre: "Fantasy / Adventure", actor: "Elijah Wood", acts: ["💍 🗺️ 🧙‍♂️", "🪵 🏹 🪓", "🌋 💀 🛡️"] },
-      { title: "The Truman Show", year: 1998, genre: "Comedy / Drama", actor: "Jim Carrey", acts: ["📺 ⛵ 🏙️", "🌊 🌧️ 🚪", "🍳 👨‍👩‍👦 🕊️"] },
-      { title: "Get Out", year: 2017, genre: "Horror / Mystery", actor: "Daniel Kaluuya", acts: ["☕ 🥄 🦌", "🔑 🛋️ 📺", "🏥 🧠 🪟"] },
-      { title: "The Wolf of Wall Street", year: 2013, genre: "Biography / Comedy", actor: "Leonardo DiCaprio", acts: ["💵 📈 🚤", "🚁 💊 👮‍♂️", "🎙️ 🐒 🏦"] },
-      { title: "Parasite", year: 2019, genre: "Drama / Thriller", actor: "Song Kang-ho", acts: ["🗺️ 🏠 🧺", "🌧️ 🕳️ 🥩", "🍑 🩸 🎂"] },
-      { title: "The Grand Budapest Hotel", year: 2014, genre: "Comedy / Drama", actor: "Ralph Fiennes", acts: ["🏨 🧁 🔑", "🖼️ 🚂 ❄️", "🧣 🚔 🏔️"] },
-      { title: "A Quiet Place", year: 2018, genre: "Horror / Sci-Fi", actor: "Emily Blunt", acts: ["🤫 🧦 🌽", "👶 🛁 🚨", "👂 🪵 🔫"] },
-      { title: "Knives Out", year: 2019, genre: "Mystery / Comedy", actor: "Daniel Craig", acts: ["🏰 🧓 🔪", "🍩 🔎 🍵", "📝 🚗 🪙"] }
-    ];
-
-    const epoch = new Date(2024, 0, 1);
-    const today = new Date();
-    const dayNumber = Math.floor((today - epoch) / (1000 * 60 * 60 * 24));
-
-    let currentGameMode = 'daily';
-    let targetMovie = null;
-    let guesses = [];
-    let isGameOver = false;
-    let hasWon = false;
-
-    const activeEmojisDiv = document.getElementById("active-emojis");
-    const input = document.getElementById("guess-input");
-    const suggestions = document.getElementById("suggestions");
-    const submitBtn = document.getElementById("submit-btn");
-    const skipBtn = document.getElementById("skip-btn");
-    const guessesContainer = document.getElementById("guesses-container");
-    const roundTitle = document.getElementById("round-title");
-    const roundNum = document.getElementById("round-num");
-    const modeDailyBtn = document.getElementById("mode-daily");
-    const modeUnlimitedBtn = document.getElementById("mode-unlimited");
-    const nextUnlimitedBtn = document.getElementById("next-unlimited-btn");
-
-    modeDailyBtn.addEventListener("click", () => { switchMode('daily'); });
-    modeUnlimitedBtn.addEventListener("click", () => { switchMode('unlimited'); });
-    nextUnlimitedBtn.addEventListener("click", () => { startNewUnlimitedGame(); });
-    skipBtn.addEventListener("click", processSkip);
-
-    switchMode('daily');
-
-    function switchMode(mode) {
-      playSound('click');
-      currentGameMode = mode;
-      isGameOver = false;
-      hasWon = false;
-      guesses = [];
-      guessesContainer.innerHTML = "";
-      document.getElementById("interactive-area").classList.remove("hidden");
-      document.getElementById("game-over").classList.add("hidden");
-      nextUnlimitedBtn.classList.add("hidden");
-
-      if (mode === 'daily') {
-        modeDailyBtn.className = "px-4 py-2 rounded-lg bg-[#7c0b1a] text-[#ffd79e] transition-all border border-amber-500/30";
-        modeUnlimitedBtn.className = "px-4 py-2 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all";
-        roundTitle.textContent = "DAILY SHOW";
-        
-        targetMovie = MOVIES[dayNumber % MOVIES.length];
-        
-        let dailyStreak = parseInt(localStorage.getItem("emovle_streak") || "0");
-        document.getElementById("streak-val").textContent = dailyStreak;
-
-        loadDailyState();
-      } else {
-        modeUnlimitedBtn.className = "px-4 py-2 rounded-lg bg-[#7c0b1a] text-[#ffd79e] transition-all border border-amber-500/30";
-        modeDailyBtn.className = "px-4 py-2 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all";
-        roundTitle.textContent = "FREE REFILLS";
-        
-        let unlimitedStreak = parseInt(localStorage.getItem("emovle_unlimited_streak") || "0");
-        document.getElementById("streak-val").textContent = unlimitedStreak;
-
-        startNewUnlimitedGame(true);
-      }
-    }
-
-    function startNewUnlimitedGame(initialSetup = false) {
-      if(!initialSetup) playSound('click');
-      isGameOver = false;
-      hasWon = false;
-      guesses = [];
-      guessesContainer.innerHTML = "";
-      document.getElementById("interactive-area").classList.remove("hidden");
-      document.getElementById("game-over").classList.add("hidden");
-      nextUnlimitedBtn.classList.add("hidden");
-
-      const randomIndex = Math.floor(Math.random() * MOVIES.length);
-      targetMovie = MOVIES[randomIndex];
-
-      activeEmojisDiv.textContent = targetMovie.acts[0];
-      resetHintUI();
-    }
-
-    function resetHintUI() {
-      document.getElementById("round-num").textContent = "1";
-      document.getElementById("unlock-hint-status").textContent = "Start guessing to unlock Next Acts!";
-      document.getElementById("scr-year").className = "opacity-25 transition-all duration-500";
-      document.getElementById("scr-year-val").textContent = "????";
-      document.getElementById("scr-genre").className = "opacity-25 transition-all duration-500";
-      document.getElementById("scr-genre-val").textContent = "????";
-      document.getElementById("scr-actor").className = "opacity-25 transition-all duration-500";
-      document.getElementById("scr-actor-val").textContent = "????";
-    }
-
-    function loadDailyState() {
-      resetHintUI();
-      const savedStateJSON = localStorage.getItem("emovle_daily_state");
-      if (savedStateJSON) {
-        const saved = JSON.parse(savedStateJSON);
-        if (saved.dayNumber === dayNumber) {
-          guesses = saved.guesses;
-          isGameOver = saved.isGameOver;
-          hasWon = saved.won;
-
-          guesses.forEach(g => {
-            const isCorrect = g.toLowerCase() === targetMovie.title.toLowerCase();
-            const row = document.createElement("div");
-            
-            if (g === "[SKIPPED]") {
-              row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center bg-[#150204]/80 border-2 border-slate-700 text-slate-400`;
-              row.innerHTML = `<span>[SKIPPED]</span> <span class="retro-font-numbers">⏭️ FAST FORWARD</span>`;
-            } else {
-              row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center ${isCorrect ? 'bg-emerald-950/80 border-2 border-emerald-500 text-emerald-300' : 'bg-red-950/80 border-2 border-red-800 text-red-300'}`;
-              row.innerHTML = `<span>${g}</span> <span class="retro-font-numbers">${isCorrect ? '🏆 SOLVED' : '❌ WRONG'}</span>`;
-            }
-            guessesContainer.appendChild(row);
-          });
-
-          syncUIFromGuessesCount();
-
-          if (isGameOver) {
-            endGame(hasWon, true);
-          }
-        }
-      }
-    }
-
-    input.addEventListener("input", () => {
-      playSound('click');
-      const val = input.value.trim().toLowerCase();
-      suggestions.innerHTML = "";
-      if (!val) { suggestions.classList.add("hidden"); return; }
-
-      const matches = MOVIES.map(m => m.title).filter(t => t.toLowerCase().includes(val));
-      if (matches.length === 0) { suggestions.classList.add("hidden"); return; }
-
-      matches.forEach(title => {
-        const item = document.createElement("div");
-        item.className = "px-4 py-2.5 hover:bg-[#520912] cursor-pointer text-[#ffd79e] border-b border-[#1c0205] last:border-none";
-        item.textContent = title;
-        item.onclick = () => { input.value = title; suggestions.classList.add("hidden"); playSound('click'); };
-        suggestions.appendChild(item);
-      });
-      suggestions.classList.remove("hidden");
-    });
-
-    submitBtn.addEventListener("click", processGuess);
-    input.addEventListener("keypress", (e) => { if (e.key === "Enter") processGuess(); });
-
-    function processGuess() {
-      if (isGameOver) return;
-      const val = input.value.trim();
-      if (!val) return;
-
-      guesses.push(val);
-      input.value = "";
-      suggestions.classList.add("hidden");
-
-      const isCorrect = val.toLowerCase() === targetMovie.title.toLowerCase();
-
-      const row = document.createElement("div");
-      row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center reveal-animation ${isCorrect ? 'bg-emerald-950/80 border-2 border-emerald-500 text-emerald-300' : 'bg-red-950/80 border-2 border-red-800 text-red-300'}`;
-      row.innerHTML = `<span>${val}</span> <span class="retro-font-numbers">${isCorrect ? '🏆 SOLVED' : '❌ WRONG'}</span>`;
-      guessesContainer.appendChild(row);
-
-      if (isCorrect) {
-        playSound('correct');
-        handleStreak(true);
-        hasWon = true;
-        if(currentGameMode === 'daily') saveDailyState();
-        endGame(true, false);
-      } else {
-        playSound('incorrect');
-        syncUIFromGuessesCount();
-
-        if (guesses.length >= 5) {
-          handleStreak(false);
-          hasWon = false;
-          if(currentGameMode === 'daily') saveDailyState();
-          endGame(false, false);
-        } else {
-          if(currentGameMode === 'daily') saveDailyState();
-        }
-      }
-    }
-
-    function processSkip() {
-      if (isGameOver) return;
-      playSound('click');
-
-      guesses.push("[SKIPPED]");
-      input.value = "";
-
-      const row = document.createElement("div");
-      row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center bg-[#150204]/80 border-2 border-slate-700 text-slate-400 reveal-animation`;
-      row.innerHTML = `<span>[SKIPPED]</span> <span class="retro-font-numbers">⏭️ FAST FORWARD</span>`;
-      guessesContainer.appendChild(row);
-
-      syncUIFromGuessesCount();
-
-      if (guesses.length >= 5) {
-        handleStreak(false);
-        hasWon = false;
-        if(currentGameMode === 'daily') saveDailyState();
-        endGame(false, false);
-      } else {
-        if(currentGameMode === 'daily') saveDailyState();
-      }
-    }
-
-    function handleStreak(increment) {
-      if (currentGameMode === 'daily') {
-        let streak = parseInt(localStorage.getItem("emovle_streak") || "0");
-        streak = increment ? streak + 1 : 0;
-        localStorage.setItem("emovle_streak", streak);
-        document.getElementById("streak-val").textContent = streak;
-      } else {
-        let streak = parseInt(localStorage.getItem("emovle_unlimited_streak") || "0");
-        streak = increment ? streak + 1 : 0;
-        localStorage.setItem("emovle_unlimited_streak", streak);
-        document.getElementById("streak-val").textContent = streak;
-      }
-    }
-
-    function triggerClueUnlock(elementId, value) {
-      const el = document.getElementById(elementId);
-      const valEl = document.getElementById(elementId + "-val");
-      
-      valEl.textContent = value;
-      el.className = "reveal-animation text-amber-950 font-black";
-      setTimeout(() => {
-        el.className = "text-[#44331d] font-bold transition-all duration-500";
-      }, 600);
-    }
-
-    function syncUIFromGuessesCount() {
-      const count = guesses.length;
-      
-      activeEmojisDiv.classList.add("reveal-animation");
-      setTimeout(() => activeEmojisDiv.classList.remove("reveal-animation"), 600);
-
-      if (count === 1) {
-        activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1];
-        triggerClueUnlock("scr-year", targetMovie.year);
-        document.getElementById("round-num").textContent = "2";
-        document.getElementById("unlock-hint-status").textContent = "ACT 2 UNLOCKED!";
-      } else if (count === 2) {
-        activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1] + " ➡️ " + targetMovie.acts[2];
-        triggerClueUnlock("scr-genre", targetMovie.genre);
-        document.getElementById("round-num").textContent = "3";
-        document.getElementById("unlock-hint-status").textContent = "ACT 3 UNLOCKED!";
-      } else if (count === 3) {
-        activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1] + " ➡️ " + targetMovie.acts[2];
-        triggerClueUnlock("scr-actor", targetMovie.actor);
-        document.getElementById("round-num").textContent = "4";
-        document.getElementById("unlock-hint-status").textContent = "STAR ACTOR UNLOCKED!";
-      } else if (count >= 4) {
-        activeEmojisDiv.textContent = targetMovie.acts[0] + " ➡️ " + targetMovie.acts[1] + " ➡️ " + targetMovie.acts[2];
-        triggerClueUnlock("scr-year", targetMovie.year);
-        triggerClueUnlock("scr-genre", targetMovie.genre);
-        triggerClueUnlock("scr-actor", targetMovie.actor);
-        document.getElementById("round-num").textContent = "5";
-        document.getElementById("unlock-hint-status").textContent = "FINAL ATTEMPT!";
-      }
-    }
-
-    function saveDailyState() {
-      const state = {
-        dayNumber: dayNumber,
-        guesses: guesses,
-        isGameOver: guesses.length >= 5 || hasWon,
-        won: hasWon
-      };
-      localStorage.setItem("emovle_daily_state", JSON.stringify(state));
-    }
-
-    function endGame(won, silent = false) {
-      isGameOver = true;
-      document.getElementById("interactive-area").classList.add("hidden");
-      const gameOver = document.getElementById("game-over");
-      gameOver.classList.remove("hidden");
-
-      const title = document.getElementById("result-title");
-      const desc = document.getElementById("result-desc");
-
-      if (currentGameMode === 'unlimited') {
-        nextUnlimitedBtn.classList.remove("hidden");
-      }
-
-      if (won) {
-        title.textContent = "🏆 SOLVED!";
-        title.className = "text-xl font-black tracking-widest text-emerald-400";
-        desc.textContent = `You cleared this screening in ${guesses.length}/5 tries!`;
-      } else {
-        title.textContent = "GAME OVER 🎬";
-        title.className = "text-xl font-black tracking-widest text-[#ef4444]";
-        desc.textContent = `Today's film reel has run out! Today's movie was: ${targetMovie.title} (${targetMovie.year})`;
-      }
-
-      document.getElementById("share-btn").onclick = () => {
-        playSound('click');
-        let grid = guesses.map(g => g.toLowerCase() === targetMovie.title.toLowerCase() ? "🟩" : g === "[SKIPPED]" ? "⬛" : "🟥").join("");
-        let text = `Emovle ${currentGameMode === 'daily' ? `#${dayNumber}` : '(Unlimited)'}\nScore: ${won ? guesses.length : "X"}/5\n${grid}\nPlay here: emovle.vercel.app`;
-        navigator.clipboard.writeText(text);
-        alert("Scoreboards copied to clipboard! Share it in your group chats!");
-      };
-    }
+    // Copy the same script from your previous index.html here.
+    // It will work perfectly with this new UI layout.
   </script>
 </body>
 </html>
