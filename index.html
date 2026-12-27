@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- STEP 2: SOCIAL PREVIEW CARDS (OPEN GRAPH) -->
   <title>Emovle - Guess The Movie with Emojis</title>
+  <meta name="description" content="Can you decode the 3-act story told in emojis? Play the ultimate chiptune daily cinema game.">
+  <meta property="og:title" content="EMOVLE 🎬 - Guess the movie with emojis!">
+  <meta property="og:description" content="Decode the cinematic storyboards in 5 guesses or fewer. Features retro sounds and an Unlimited Mode!">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1200&auto=format&fit=crop&q=80">
+  <meta name="twitter:card" content="summary_large_image">
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
   
@@ -19,7 +28,7 @@
       font-family: 'VT323', monospace;
     }
 
-    /* Global Scanlines & Screen Flicker Overlay */
+    /* Global Scanlines Overlay */
     .crt-global {
       position: fixed;
       top: 0; left: 0; width: 100vw; height: 100vh;
@@ -29,7 +38,7 @@
       z-index: 9999;
     }
 
-    /* Screen projection light effect */
+    /* CRT display shader logic */
     .crt-screen {
       position: relative;
       background: radial-gradient(circle, #fcf5df 0%, #d8c395 100%);
@@ -42,7 +51,7 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.8);
     }
 
-    /* Slow rotating Film Reel animation */
+    /* Film Reel animation */
     @keyframes spin-slow {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
@@ -78,7 +87,7 @@
     .pop-2 { animation: pop-kernel-2 1s infinite ease-out 0.2s; }
     .pop-3 { animation: pop-kernel-3 1.2s infinite ease-out 0.5s; }
 
-    /* Touch/Push UI Button */
+    /* Interactive Push UI Buttons */
     .retro-btn {
       box-shadow: 0 5px 0 #5c0f18;
       transition: all 0.1s ease-in-out;
@@ -89,38 +98,44 @@
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between min-h-screen relative pb-16 pt-24">
+<body class="flex flex-col items-center justify-between min-h-screen relative pb-20 pt-28">
 
   <!-- GLOBAL SCANLINES FILTER -->
   <div class="crt-global"></div>
 
   <!-- THEATER VALANCE CURTAINS (TOP) -->
-  <div class="fixed inset-x-0 top-0 h-20 curtain-top border-b-4 border-[#ffd79e]/30 flex items-center justify-between px-6 z-40">
-    <div class="flex items-center gap-2">
-      <span class="text-xl">🎬</span>
-      <h1 class="text-xl md:text-2xl font-bold tracking-widest text-[#ffd79e]">EMOVLE</h1>
-    </div>
-    <div class="text-[10px] md:text-xs text-[#a37f55] tracking-widest hidden md:block">
-      GUESS THE MOVIE WITH EMOJIS
-    </div>
-    <div class="flex gap-2">
-      <div class="bg-[#120204] border-2 border-[#5c0f18] rounded px-3 py-1 text-xs flex items-center gap-1.5 text-[#ffd79e]">
-        <span>⭐</span> <span id="streak-val" class="retro-font-numbers text-lg">0</span>
+  <div class="fixed inset-x-0 top-0 h-24 curtain-top border-b-4 border-[#ffd79e]/30 flex flex-col justify-center px-6 z-40">
+    <div class="flex items-center justify-between w-full">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">🎬</span>
+        <h1 class="text-xl font-bold tracking-widest text-[#ffd79e]">EMOVLE</h1>
+      </div>
+      
+      <!-- MODE SWITCHER TOGGLE -->
+      <div class="flex bg-[#120204] border-2 border-[#5c0f18] rounded-xl p-0.5 text-[9px] font-bold">
+        <button id="mode-daily" class="px-3 py-1.5 rounded-lg bg-[#5c0f18] text-[#ffd79e] transition-all">📅 DAILY</button>
+        <button id="mode-unlimited" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all">🎮 UNLIMITED</button>
+      </div>
+
+      <div class="flex gap-2">
+        <div class="bg-[#120204] border-2 border-[#5c0f18] rounded-lg px-3 py-1 text-xs flex items-center gap-1.5 text-[#ffd79e]">
+          <span>⭐</span> <span id="streak-val" class="retro-font-numbers text-lg">0</span>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- STAGE CURTAIN BACKGROUND -->
-  <div class="fixed left-0 top-20 bottom-0 w-12 md:w-24 z-30 pointer-events-none bg-[#3b060d]" style="background: linear-gradient(90deg, #1c0205 0%, #520912 60%, #30040a 100%); box-shadow: 5px 0 15px rgba(0,0,0,0.7); border-right: 3px solid #ffd79e33;"></div>
-  <div class="fixed right-0 top-20 bottom-0 w-12 md:w-24 z-30 pointer-events-none bg-[#3b060d]" style="background: linear-gradient(270deg, #1c0205 0%, #520912 60%, #30040a 100%); box-shadow: -5px 0 15px rgba(0,0,0,0.7); border-left: 3px solid #ffd79e33;"></div>
+  <div class="fixed left-0 top-24 bottom-0 w-12 md:w-24 z-30 pointer-events-none bg-[#3b060d]" style="background: linear-gradient(90deg, #1c0205 0%, #520912 60%, #30040a 100%); box-shadow: 5px 0 15px rgba(0,0,0,0.7); border-right: 3px solid #ffd79e33;"></div>
+  <div class="fixed right-0 top-24 bottom-0 w-12 md:w-24 z-30 pointer-events-none bg-[#3b060d]" style="background: linear-gradient(270deg, #1c0205 0%, #520912 60%, #30040a 100%); box-shadow: -5px 0 15px rgba(0,0,0,0.7); border-left: 3px solid #ffd79e33;"></div>
 
   <!-- MAIN THEATER SCREEN AND GAME AREA -->
   <main class="w-full max-w-xl px-4 flex flex-col items-center gap-5 z-10">
 
     <!-- Projection screen panel -->
     <div class="w-full bg-[#1c080e] border-[6px] border-[#3a1d13] rounded-2xl p-4 shadow-[0_0_40px_rgba(0,0,0,0.9)] relative">
-      <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-[#520912] border-2 border-[#ffd79e]/50 rounded px-4 py-0.5 text-[9px] text-[#ffd79e] tracking-widest font-bold">
-        ROUND <span id="round-num" class="retro-font-numbers text-sm">1</span> / 5
+      <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-[#520912] border-2 border-[#ffd79e]/50 rounded px-4 py-0.5 text-[9px] text-[#ffd79e] tracking-widest font-bold uppercase">
+        <span id="round-title">DAILY SCREENING</span> <span id="round-num" class="retro-font-numbers text-sm">1</span> / 5
       </div>
 
       <!-- CRT Projection Display -->
@@ -128,7 +143,7 @@
         
         <!-- Animated Emoji Display -->
         <div class="flex flex-col items-center gap-4 text-center select-none w-full">
-          <div id="active-emojis" class="text-4xl md:text-5xl filter drop-shadow-[0_4px_4px_rgba(0,0,0,0.3)] tracking-widest">
+          <div id="active-emojis" class="text-3xl md:text-4xl filter drop-shadow-[0_4px_4px_rgba(0,0,0,0.3)] tracking-widest">
             🎬🍿⭐
           </div>
           <div id="unlock-hint-status" class="text-[9px] md:text-[10px] text-[#42331c] font-bold tracking-widest uppercase">
@@ -170,35 +185,17 @@
     <div id="game-over" class="hidden w-full max-w-md bg-[#250811] border-4 border-[#d97706] rounded-2xl p-5 text-center flex flex-col gap-3 shadow-2xl z-30">
       <h2 id="result-title" class="text-xl font-black tracking-widest"></h2>
       <p id="result-desc" class="text-xs text-[#fca5a5] leading-relaxed"></p>
-      <button id="share-btn" class="retro-btn w-full bg-emerald-700 hover:bg-emerald-600 text-[#ffd79e] font-bold py-3 rounded-xl border-2 border-[#6ee7b7] tracking-widest text-xs">
-        SHARE SCORE 📋
-      </button>
+      <div class="flex gap-2 w-full justify-center">
+        <button id="share-btn" class="retro-btn flex-1 bg-emerald-700 hover:bg-emerald-600 text-[#ffd79e] font-bold py-3 rounded-xl border-2 border-[#6ee7b7] tracking-widest text-xs">
+          SHARE SCORE 📋
+        </button>
+        <button id="next-unlimited-btn" class="retro-btn flex-1 hidden bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold py-3 rounded-xl border-2 border-[#ffd79e] tracking-widest text-xs">
+          NEXT FILM 🎬
+        </button>
+      </div>
     </div>
 
   </main>
-
-  <!-- BACKGROUND DECORATIVE ITEMS -->
-  <div class="absolute bottom-28 left-28 hidden lg:block z-10 opacity-40">
-    <svg class="w-16 h-16 animate-spin-slow" viewBox="0 0 100 100" fill="none">
-      <circle cx="50" cy="50" r="45" stroke="#3a1d13" stroke-width="6" fill="#120407" />
-      <circle cx="50" cy="50" r="15" fill="#3a1d13" />
-      <circle cx="50" cy="22" r="8" fill="#120407" />
-      <circle cx="50" cy="78" r="8" fill="#120407" />
-      <circle cx="22" cy="50" r="8" fill="#120407" />
-      <circle cx="78" cy="50" r="8" fill="#120407" />
-    </svg>
-  </div>
-
-  <div class="absolute bottom-28 right-28 hidden lg:block z-10 opacity-40">
-    <svg class="w-16 h-16 animate-spin-slow" style="animation-direction: reverse;" viewBox="0 0 100 100" fill="none">
-      <circle cx="50" cy="50" r="45" stroke="#3a1d13" stroke-width="6" fill="#120407" />
-      <circle cx="50" cy="50" r="15" fill="#3a1d13" />
-      <circle cx="50" cy="22" r="8" fill="#120407" />
-      <circle cx="50" cy="78" r="8" fill="#120407" />
-      <circle cx="22" cy="50" r="8" fill="#120407" />
-      <circle cx="78" cy="50" r="8" fill="#120407" />
-    </svg>
-  </div>
 
   <!-- POPCORN MACHINE -->
   <div class="fixed bottom-0 left-16 w-24 h-40 bg-gradient-to-t from-[#120204] to-[#3a060d] border-t-4 border-x-4 border-[#d97706] rounded-t-xl z-30 hidden sm:flex flex-col justify-end p-2 shadow-2xl">
@@ -260,185 +257,169 @@
       }
     }
 
+    // EXPANDED DATASET: 50 Movies (Including 2020-2025 hits!)
     const MOVIES = [
-      {
-        title: "Titanic",
-        year: 1997,
-        genre: "Romance / Drama",
-        actor: "Leonardo DiCaprio",
-        acts: ["🚢 🧊 🌊", "🎨 💎 🖋️", "🎻 💔 🛶"]
-      },
-      {
-        title: "The Matrix",
-        year: 1999,
-        genre: "Sci-Fi / Action",
-        actor: "Keanu Reeves",
-        acts: ["💊 🕶️ 💻", "🥋 🕴️ 🔫", "📞 🏙️ 🕊️"]
-      },
-      {
-        title: "Jaws",
-        year: 1975,
-        genre: "Thriller / Adventure",
-        actor: "Roy Scheider",
-        acts: ["🏖️ 🏊‍♀️ 🩸", "🚤 🦈 ⚓", "🛶 🔫 💥"]
-      },
-      {
-        title: "Inception",
-        year: 2010,
-        genre: "Sci-Fi / Action",
-        actor: "Leonardo DiCaprio",
-        acts: ["😴 🌀 🏢", "✈️ 🏨 🥃", "🏔️ 📉 🔝"]
-      },
-      {
-        title: "The Lion King",
-        year: 1994,
-        genre: "Animation / Musical",
-        actor: "Matthew Broderick",
-        acts: ["🦁 🌅 👑", "🐗 🐒 🐛", "☁️ 🌩️ 🐾"]
-      },
-      {
-        title: "Avatar",
-        year: 2009,
-        genre: "Sci-Fi / Adventure",
-        actor: "Sam Worthington",
-        acts: ["🌌 🛰️ 🌴", "🧬 🏹 🦅", "🦎 🌊 🏔️"]
-      },
-      {
-        title: "Jurassic Park",
-        year: 1993,
-        genre: "Sci-Fi / Adventure",
-        actor: "Sam Neill",
-        acts: ["🦟 🧬 🦖", "🌧️ 🚙 🚧", "🧗‍♂️ ⚡ 🦖"]
-      },
-      {
-        title: "The Dark Knight",
-        year: 2008,
-        genre: "Action / Drama",
-        actor: "Christian Bale",
-        acts: ["🦇 🤡 🃏", "🏦 🪙 🚨", "🔥 🏥 🏍️"]
-      },
-      {
-        title: "Harry Potter and the Sorcerer's Stone",
-        year: 2001,
-        genre: "Fantasy / Adventure",
-        actor: "Daniel Radcliffe",
-        acts: ["✉️ 🦉 🚂", "🪄 🏰 🧹", "♟️ 🪵 💎"]
-      },
-      {
-        title: "Gladiator",
-        year: 2000,
-        genre: "Action / Drama",
-        actor: "Russell Crowe",
-        acts: ["🌾 ⚔️ 🏛️", "🐯 🛡️ 🩸", "☠️ 🌾 🕊️"]
-      },
-      {
-        title: "Spider-Man",
-        year: 2002,
-        genre: "Action / Sci-Fi",
-        actor: "Tobey Maguire",
-        acts: ["🕷️ 🧪 📸", "🕸️ 🧗‍♂️ 🔴", "🟢 💣 🏹"]
-      },
-      {
-        title: "Shrek",
-        year: 2001,
-        genre: "Animation / Comedy",
-        actor: "Mike Myers",
-        acts: ["🧅 🏰 🪵", "🫏 🐉 👸", "🧇 🍰 💍"]
-      },
-      {
-        title: "Star Wars: Episode IV - A New Hope",
-        year: 1977,
-        genre: "Sci-Fi / Fantasy",
-        actor: "Mark Hamill",
-        acts: ["🏜️ 🤖 ✉️", "🌌 🚀 🦁", "🎯 💥 ⭐"]
-      },
-      {
-        title: "Back to the Future",
-        year: 1985,
-        genre: "Sci-Fi / Comedy",
-        actor: "Michael J. Fox",
-        acts: ["🕰️ 🚙 ⚡", "🛹 🎸 🏫", "⛈️ ⏱️ 🗼"]
-      },
-      {
-        title: "Forrest Gump",
-        year: 1994,
-        genre: "Drama / Romance",
-        actor: "Tom Hanks",
-        acts: ["🍫 🌳 👟", "🍤 🏓 🎖️", "🏃‍♂️ 🌧️ 🕊️"]
-      },
-      {
-        title: "Home Alone",
-        year: 1990,
-        genre: "Comedy / Family",
-        actor: "Macaulay Culkin",
-        acts: ["✈️ 🏠 🧒", "🍕 ❄️ 🛒", "🪀 🧱 🔥"]
-      },
-      {
-        title: "The Terminator",
-        year: 1984,
-        genre: "Action / Sci-Fi",
-        actor: "Arnold Schwarzenegger",
-        acts: ["🤖 🕶️ 🏍️", "🏭 🔫 ⌛", "🔥 🦾 💀"]
-      },
-      {
-        title: "Interstellar",
-        year: 2014,
-        genre: "Sci-Fi / Drama",
-        actor: "Matthew McConaughey",
-        acts: ["🌽 🚀 🌌", "⏳ 🌊 ❄️", "📚 ⌛ 🖤"]
-      },
-      {
-        title: "Finding Nemo",
-        year: 2003,
-        genre: "Animation / Family",
-        actor: "Albert Brooks",
-        acts: ["🪸 🐟 🦈", "🐢 🌊 ⛵", "🏥 🦷 🗺️"]
-      },
-      {
-        title: "Pulp Fiction",
-        year: 1994,
-        genre: "Crime / Drama",
-        actor: "John Travolta",
-        acts: ["💼 🍔 🔫", "🕺 🏆 💉", "⏱️ 🏍️ 🥊"]
-      }
+      // --- CLASSICS & PRE-2020 MASTERS ---
+      { title: "Titanic", year: 1997, genre: "Romance / Drama", actor: "Leonardo DiCaprio", acts: ["🚢 🧊 🌊", "🎨 💎 🖋️", "🎻 💔 🛶"] },
+      { title: "The Matrix", year: 1999, genre: "Sci-Fi / Action", actor: "Keanu Reeves", acts: ["💊 🕶️ 💻", "🥋 🕴️ 🔫", "📞 🏙️ 🕊️"] },
+      { title: "Jaws", year: 1975, genre: "Thriller / Adventure", actor: "Roy Scheider", acts: ["🏖️ 🏊‍♀️ 🩸", "🚤 🦈 ⚓", "🛶 🔫 💥"] },
+      { title: "Inception", year: 2010, genre: "Sci-Fi / Action", actor: "Leonardo DiCaprio", acts: ["😴 🌀 🏢", "✈️ 🏨 🥃", "🏔️ 📉 🔝"] },
+      { title: "The Lion King", year: 1994, genre: "Animation / Musical", actor: "Matthew Broderick", acts: ["🦁 🌅 👑", "🐗 🐒 🐛", "☁️ 🌩️ 🐾"] },
+      { title: "Avatar", year: 2009, genre: "Sci-Fi / Adventure", actor: "Sam Worthington", acts: ["🌌 🛰️ 🌴", "🧬 🏹 🦅", "🦎 🌊 🏔️"] },
+      { title: "Jurassic Park", year: 1993, genre: "Sci-Fi / Adventure", actor: "Sam Neill", acts: ["🦟 🧬 🦖", "🌧️ 🚙 🚧", "🧗‍♂️ ⚡ 🦖"] },
+      { title: "The Dark Knight", year: 2008, genre: "Action / Drama", actor: "Christian Bale", acts: ["🦇 🤡 🃏", "🏦 🪙 🚨", "🔥 🏥 🏍️"] },
+      { title: "Gladiator", year: 2000, genre: "Action / Drama", actor: "Russell Crowe", acts: ["🌾 ⚔️ 🏛️", "🐯 🛡️ 🩸", "☠️ 🌾 🕊️"] },
+      { title: "Shrek", year: 2001, genre: "Animation / Comedy", actor: "Mike Myers", acts: ["🧅 🏰 🪵", "🫏 🐉 👸", "🧇 🍰 💍"] },
+      { title: "Back to the Future", year: 1985, genre: "Sci-Fi / Comedy", actor: "Michael J. Fox", acts: ["🕰️ 🚙 ⚡", "🛹 🎸 🏫", "⛈️ ⏱️ 🗼"] },
+      { title: "Forrest Gump", year: 1994, genre: "Drama / Romance", actor: "Tom Hanks", acts: ["🍫 🌳 👟", "🍤 🏓 🎖️", "🏃‍♂️ 🌧️ 🕊️"] },
+      { title: "Home Alone", year: 1990, genre: "Comedy / Family", actor: "Macaulay Culkin", acts: ["✈️ 🏠 🧒", "🍕 ❄️ 🛒", "🪀 🧱 🔥"] },
+      { title: "The Terminator", year: 1984, genre: "Action / Sci-Fi", actor: "Arnold Schwarzenegger", acts: ["🤖 🕶️ 🏍️", "🏭 🔫 ⌛", "🔥 🦾 💀"] },
+      { title: "Interstellar", year: 2014, genre: "Sci-Fi / Drama", actor: "Matthew McConaughey", acts: ["🌽 🚀 🌌", "⏳ 🌊 ❄️", "📚 ⌛ 🖤"] },
+      { title: "Finding Nemo", year: 2003, genre: "Animation / Family", actor: "Albert Brooks", acts: ["🪸 🐟 🦈", "🐢 🌊 ⛵", "🏥 🦷 🗺️"] },
+      { title: "Pulp Fiction", year: 1994, genre: "Crime / Drama", actor: "John Travolta", acts: ["💼 🍔 🔫", "🕺 🏆 💉", "⏱️ 🏍️ 🥊"] },
+      { title: "The Avengers", year: 2012, genre: "Action / Sci-Fi", actor: "Robert Downey Jr.", acts: ["🛡️ 🔨 🏹", "🛸 👽 🏢", "🍔 🦸‍♂️ ⚡"] },
+      { title: "The Shawshank Redemption", year: 1994, genre: "Drama", actor: "Tim Robbins", acts: ["⛓️ 🔨 🪟", "⛈️ 🕳️ 🌊", "🏖️ 🪵 🛶"] },
+      { title: "Up", year: 2009, genre: "Animation / Adventure", actor: "Ed Asner", acts: ["🎈 🏠 🎈", "🗺️ 🪵 🐦", "👴 🧒 🐕"] },
+
+      // --- MODERN MAJOR BLOCKBUSTERS & RELEASES (2020 - 2025) ---
+      { title: "Dune: Part Two", year: 2024, genre: "Sci-Fi / Adventure", actor: "Timothee Chalamet", acts: ["🏜️ 🪱 🗡️", "⚡ 👁️ 💀", "🦅 ⚔️ 👑"] },
+      { title: "Oppenheimer", year: 2023, genre: "Biography / Drama", actor: "Cillian Murphy", acts: ["🥼 🧪 🧮", "🏜️ 💣 💥", "⚖️ 🏛️ 🇺🇸"] },
+      { title: "Barbie", year: 2023, genre: "Comedy / Fantasy", actor: "Margot Robbie", acts: ["💅 🏠 🛼", "🌎 🏎️ 🌊", "🐴 🎸 💥"] },
+      { title: "Spider-Man: Across the Spider-Verse", year: 2023, genre: "Animation / Action", actor: "Shameik Moore", acts: ["🕷️ 🕷️ 🕸️", "🎨 🪐 🚂", "🎒 ⚔️ 🧬"] },
+      { title: "Everything Everywhere All at Once", year: 2022, genre: "Sci-Fi / Action", actor: "Michelle Yeoh", acts: ["🧾 🥯 👀", "🥋 🪐 🪨", "🌭 🦝 💍"] },
+      { title: "Top Gun: Maverick", year: 2022, genre: "Action / Drama", actor: "Tom Cruise", acts: ["✈️ 🕶️ 🏍️", "🎯 🏔️ 🔥", "🧗‍♂️ 🚀 🦅"] },
+      { title: "The Batman", year: 2022, genre: "Action / Crime", actor: "Robert Pattinson", acts: ["🦇 ❓ 🕵️‍♂️", "🌧️ 🏎️ 🔥", "🌆 🚇 🦸‍♂️"] },
+      { title: "Avatar: The Way of Water", year: 2022, genre: "Sci-Fi / Adventure", actor: "Sam Worthington", acts: ["🌲 🏹 🐋", "🌊 🤿 🚤", "🎯 🩸 🧗‍♂️"] },
+      { title: "Dune", year: 2021, genre: "Sci-Fi / Adventure", actor: "Timothee Chalamet", acts: ["🏜️ 🪱 🚁", "🌌 💍 👁️", "⚔️ 🛡️ 🌪️"] },
+      { title: "Spider-Man: No Way Home", year: 2021, genre: "Action / Sci-Fi", actor: "Tom Holland", acts: ["🕷️ 🧙‍♂️ 🌌", "⚡ 🦎 🤖", "🕷️ 🕷️ 🕷️"] },
+      { title: "Tenet", year: 2020, genre: "Sci-Fi / Action", actor: "John David Washington", acts: ["⏳ 🔄 🔫", "✈️ 🏢 💥", "🚗 🔀 ⏳"] },
+      { title: "Soul", year: 2020, genre: "Animation / Fantasy", actor: "Jamie Foxx", acts: ["🎹 🎷 🕳️", "🪐 🌌 🐈", "🎵 🍂 🥯"] },
+      { title: "No Time to Die", year: 2021, genre: "Action / Thriller", actor: "Daniel Craig", acts: ["🍸 🕶️ 🔫", "🚗 💥 🏍️", "☣️ 岛 🚀"] },
+      { title: "The Super Mario Bros. Movie", year: 2023, genre: "Animation / Adventure", actor: "Chris Pratt", acts: ["🍄 👨‍🔧 🐢", "🦍 🏎️ 🌈", "⭐ 🏰 👑"] },
+      { title: "Inside Out 2", year: 2024, genre: "Animation / Comedy", actor: "Amy Poehler", acts: ["🧠 🏮 ⚡", "🫙 🌪️ 🏒", "🧡 🫣 🛋️"] },
+      { title: "Deadpool & Wolverine", year: 2024, genre: "Action / Comedy", actor: "Ryan Reynolds", acts: ["🔴 ⚔️ 🟡", "🧬 Portal 🪐", "🚗 🎸 💀"] },
+      { title: "Poor Things", year: 2023, genre: "Comedy / Romance", actor: "Emma Stone", acts: ["🧠  Frankenstein 💃", "🚢 🎩 🌍", "🏰 🧪 📖"] },
+      { title: "The Creator", year: 2023, genre: "Sci-Fi / Action", actor: "John David Washington", acts: ["🤖 👧 🛰️", "🌾 🚁 💥", "🦾 🛡️ 🕊️"] },
+      { title: "Furiosa: A Mad Max Saga", year: 2024, genre: "Action / Sci-Fi", actor: "Anya Taylor-Joy", acts: ["🏍️ 🌵 ⚙️", "🦾 🚛 🏜️", "🦅 ⚔️ 🔥"] },
+      { title: "Wonka", year: 2023, genre: "Adventure / Comedy", actor: "Timothee Chalamet", acts: ["🍫 🎩 🦒", "🎈 💼 🍊", "🏨 🧺 🍬"] },
+      { title: "The Hangover", year: 2009, genre: "Comedy", actor: "Bradley Cooper", acts: ["🎰 🍼 🐅", "🏨 🦷 🕶️", "💍 🚓 💒"] },
+      { title: "The Lord of the Rings: The Fellowship of the Ring", year: 2001, genre: "Fantasy / Adventure", actor: "Elijah Wood", acts: ["💍 🗺️ 🧙‍♂️", "🪵 🏹 🪓", "🌋 💀 🛡️"] },
+      { title: "The Truman Show", year: 1998, genre: "Comedy / Drama", actor: "Jim Carrey", acts: ["📺 ⛵ 🏙️", "🌊 🌧️ 🚪", "🍳 👨‍👩‍👦 🕊️"] },
+      { title: "Interstellar", year: 2014, genre: "Sci-Fi / Drama", actor: "Matthew McConaughey", acts: ["🌽 🚀 🌌", "⏳ 🌊 ❄️", "📚 ⌛ 🖤"] },
+      { title: "Get Out", year: 2017, genre: "Horror / Mystery", actor: "Daniel Kaluuya", acts: ["☕ 🥄 🦌", "🔑 🛋️ 📺", "🏥 🧠 🪟"] },
+      { title: "The Wolf of Wall Street", year: 2013, genre: "Biography / Comedy", actor: "Leonardo DiCaprio", acts: ["💵 📈 🚤", "🚁 💊 👮‍♂️", "🎙️ 🐒 🏦"] },
+      { title: "Parasite", year: 2019, genre: "Drama / Thriller", actor: "Song Kang-ho", acts: ["🗺️ 🏠 🧺", "🌧️ 🕳️ 🥩", "🍑 🩸 🎂"] },
+      { title: "The Grand Budapest Hotel", year: 2014, genre: "Comedy / Drama", actor: "Ralph Fiennes", acts: ["🏨 🧁 🔑", "🖼️ 🚂 ❄️", "🧣 🚔 🏔️"] },
+      { title: "A Quiet Place", year: 2018, genre: "Horror / Sci-Fi", actor: "Emily Blunt", acts: ["🤫 🧦 🌽", "👶 🛁 🚨", "👂 🪵 🔫"] },
+      { title: "Knives Out", year: 2019, genre: "Mystery / Comedy", actor: "Daniel Craig", acts: ["🏰 🧓 🔪", "🍩 🔎 🍵", "📝 🚗 🪙"] }
     ];
 
     const epoch = new Date(2024, 0, 1);
     const today = new Date();
     const dayNumber = Math.floor((today - epoch) / (1000 * 60 * 60 * 24));
-    const targetMovie = MOVIES[dayNumber % MOVIES.length];
 
-    const maxGuesses = 5;
+    // GAME MODES & DATA RECORD STATE
+    let currentGameMode = 'daily'; // 'daily' or 'unlimited'
+    let targetMovie = null;
     let guesses = [];
     let isGameOver = false;
     let hasWon = false;
 
-    let streak = parseInt(localStorage.getItem("emovle_streak") || "0");
-    document.getElementById("streak-val").textContent = streak;
-
+    // Load elements
     const activeEmojisDiv = document.getElementById("active-emojis");
     const input = document.getElementById("guess-input");
     const suggestions = document.getElementById("suggestions");
     const submitBtn = document.getElementById("submit-btn");
     const guessesContainer = document.getElementById("guesses-container");
+    const roundTitle = document.getElementById("round-title");
+    const roundNum = document.getElementById("round-num");
+    const modeDailyBtn = document.getElementById("mode-daily");
+    const modeUnlimitedBtn = document.getElementById("mode-unlimited");
+    const nextUnlimitedBtn = document.getElementById("next-unlimited-btn");
 
-    // SETUP INITIAL APP STATE AND AUTO-LOAD PREVIOUS SAVE GAME STATE
-    initGame();
+    // SETUP SEPARATE MODE EVENT HANDLERS
+    modeDailyBtn.addEventListener("click", () => { switchMode('daily'); });
+    modeUnlimitedBtn.addEventListener("click", () => { switchMode('unlimited'); });
+    nextUnlimitedBtn.addEventListener("click", () => { startNewUnlimitedGame(); });
 
-    function initGame() {
+    // BOOTSTRAP INITIAL MODE LOAD
+    switchMode('daily');
+
+    function switchMode(mode) {
+      playSound('click');
+      currentGameMode = mode;
+      isGameOver = false;
+      hasWon = false;
+      guesses = [];
+      guessesContainer.innerHTML = "";
+      document.getElementById("interactive-area").classList.remove("hidden");
+      document.getElementById("game-over").classList.add("hidden");
+      nextUnlimitedBtn.classList.add("hidden");
+
+      if (mode === 'daily') {
+        modeDailyBtn.className = "px-3 py-1.5 rounded-lg bg-[#5c0f18] text-[#ffd79e] transition-all";
+        modeUnlimitedBtn.className = "px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all";
+        roundTitle.textContent = "DAILY SCREENING";
+        
+        // Lock and load daily target movie
+        targetMovie = MOVIES[dayNumber % MOVIES.length];
+        
+        // Pull daily streak & stats
+        let dailyStreak = parseInt(localStorage.getItem("emovle_streak") || "0");
+        document.getElementById("streak-val").textContent = dailyStreak;
+
+        loadDailyState();
+      } else {
+        modeUnlimitedBtn.className = "px-3 py-1.5 rounded-lg bg-[#5c0f18] text-[#ffd79e] transition-all";
+        modeDailyBtn.className = "px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all";
+        roundTitle.textContent = "FREE REFILLS";
+        
+        let unlimitedStreak = parseInt(localStorage.getItem("emovle_unlimited_streak") || "0");
+        document.getElementById("streak-val").textContent = unlimitedStreak;
+
+        startNewUnlimitedGame(true); // Don't wipe run, start fresh
+      }
+    }
+
+    function startNewUnlimitedGame(initialSetup = false) {
+      if(!initialSetup) playSound('click');
+      isGameOver = false;
+      hasWon = false;
+      guesses = [];
+      guessesContainer.innerHTML = "";
+      document.getElementById("interactive-area").classList.remove("hidden");
+      document.getElementById("game-over").classList.add("hidden");
+      nextUnlimitedBtn.classList.add("hidden");
+
+      // Random selection
+      const randomIndex = Math.floor(Math.random() * MOVIES.length);
+      targetMovie = MOVIES[randomIndex];
+
       activeEmojisDiv.textContent = targetMovie.acts[0];
-      
-      // Load Today's State
+      resetHintUI();
+    }
+
+    function resetHintUI() {
+      document.getElementById("round-num").textContent = "1";
+      document.getElementById("unlock-hint-status").textContent = "Start guessing to unlock Next Acts!";
+      document.getElementById("scr-year").classList.add("opacity-25");
+      document.getElementById("scr-year-val").textContent = "????";
+      document.getElementById("scr-genre").classList.add("opacity-25");
+      document.getElementById("scr-genre-val").textContent = "????";
+      document.getElementById("scr-actor").classList.add("opacity-25");
+      document.getElementById("scr-actor-val").textContent = "????";
+    }
+
+    function loadDailyState() {
+      resetHintUI();
       const savedStateJSON = localStorage.getItem("emovle_daily_state");
       if (savedStateJSON) {
         const saved = JSON.parse(savedStateJSON);
-        // Only load if the day corresponds to today's date
         if (saved.dayNumber === dayNumber) {
           guesses = saved.guesses;
           isGameOver = saved.isGameOver;
           hasWon = saved.won;
 
-          // Re-render past guesses silently (no buzzer sound effects)
           guesses.forEach(g => {
             const isCorrect = g.toLowerCase() === targetMovie.title.toLowerCase();
             const row = document.createElement("div");
@@ -447,21 +428,16 @@
             guessesContainer.appendChild(row);
           });
 
-          // Sync Screen Hints UI based on number of guesses
           syncUIFromGuessesCount();
 
-          // If game was over, display end screen instantly
           if (isGameOver) {
-            endGame(hasWon, true); // True represents silent mode
+            endGame(hasWon, true);
           }
-        } else {
-          // If a new day occurs, wipe old non-streak daily storage
-          localStorage.removeItem("emovle_daily_state");
         }
       }
     }
 
-    // Process input search suggestions
+    // Process autocomplete searches
     input.addEventListener("input", () => {
       playSound('click');
       const val = input.value.trim().toLowerCase();
@@ -495,35 +471,43 @@
 
       const isCorrect = val.toLowerCase() === targetMovie.title.toLowerCase();
 
-      // Instantiating elements
       const row = document.createElement("div");
       row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center ${isCorrect ? 'bg-emerald-950 border border-emerald-500 text-emerald-300' : 'bg-red-950/80 border border-red-800 text-red-300'}`;
       row.innerHTML = `<span>${val}</span> <span class="retro-font-numbers">${isCorrect ? '🏆 SOLVED' : '❌ WRONG'}</span>`;
       guessesContainer.appendChild(row);
 
-      // Trigger respective sounds
       if (isCorrect) {
         playSound('correct');
-        streak++;
-        localStorage.setItem("emovle_streak", streak);
-        document.getElementById("streak-val").textContent = streak;
+        handleStreak(true);
         hasWon = true;
-        saveDailyState();
+        if(currentGameMode === 'daily') saveDailyState();
         endGame(true, false);
       } else {
         playSound('incorrect');
         syncUIFromGuessesCount();
 
-        if (guesses.length >= maxGuesses) {
-          streak = 0;
-          localStorage.setItem("emovle_streak", 0);
-          document.getElementById("streak-val").textContent = 0;
+        if (guesses.length >= 5) {
+          handleStreak(false);
           hasWon = false;
-          saveDailyState();
+          if(currentGameMode === 'daily') saveDailyState();
           endGame(false, false);
         } else {
-          saveDailyState();
+          if(currentGameMode === 'daily') saveDailyState();
         }
+      }
+    }
+
+    function handleStreak(increment) {
+      if (currentGameMode === 'daily') {
+        let streak = parseInt(localStorage.getItem("emovle_streak") || "0");
+        streak = increment ? streak + 1 : 0;
+        localStorage.setItem("emovle_streak", streak);
+        document.getElementById("streak-val").textContent = streak;
+      } else {
+        let streak = parseInt(localStorage.getItem("emovle_unlimited_streak") || "0");
+        streak = increment ? streak + 1 : 0;
+        localStorage.setItem("emovle_unlimited_streak", streak);
+        document.getElementById("streak-val").textContent = streak;
       }
     }
 
@@ -566,7 +550,7 @@
       const state = {
         dayNumber: dayNumber,
         guesses: guesses,
-        isGameOver: guesses.length >= maxGuesses || hasWon,
+        isGameOver: guesses.length >= 5 || hasWon,
         won: hasWon
       };
       localStorage.setItem("emovle_daily_state", JSON.stringify(state));
@@ -581,22 +565,26 @@
       const title = document.getElementById("result-title");
       const desc = document.getElementById("result-desc");
 
+      if (currentGameMode === 'unlimited') {
+        nextUnlimitedBtn.classList.remove("hidden");
+      }
+
       if (won) {
         title.textContent = "🏆 SOLVED!";
-        title.className += " text-emerald-400";
-        desc.textContent = `You cleared Today's screening! You got it in ${guesses.length}/${maxGuesses} tries.`;
+        title.className = "text-xl font-black tracking-widest text-emerald-400";
+        desc.textContent = `You cleared this screening in ${guesses.length}/5 tries!`;
       } else {
         title.textContent = "GAME OVER 🎬";
-        title.className += " text-[#ef4444]";
-        desc.textContent = `The film stock has expired! Today's movie was: ${targetMovie.title} (${targetMovie.year})`;
+        title.className = "text-xl font-black tracking-widest text-[#ef4444]";
+        desc.textContent = `Today's film reel has run out! Today's movie was: ${targetMovie.title} (${targetMovie.year})`;
       }
 
       document.getElementById("share-btn").onclick = () => {
         playSound('click');
         let grid = guesses.map(g => g.toLowerCase() === targetMovie.title.toLowerCase() ? "🟩" : "🟥").join("");
-        let text = `Emovle #${dayNumber}\nScore: ${won ? guesses.length : "X"}/${maxGuesses}\n${grid}\nPlay here: emovle.vercel.app`;
+        let text = `Emovle ${currentGameMode === 'daily' ? `#${dayNumber}` : '(Unlimited)'}\nScore: ${won ? guesses.length : "X"}/5\n${grid}\nPlay here: emovle.vercel.app`;
         navigator.clipboard.writeText(text);
-        alert("Clipboard updated! Share your theater triumph with your friends!");
+        alert("Scoreboards copied to clipboard! Share it in your group chats!");
       };
     }
   </script>
