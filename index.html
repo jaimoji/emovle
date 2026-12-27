@@ -16,151 +16,257 @@
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
   
   <style>
-    body {
-      background-color: #0b0204;
+    /* Fullscreen Retro Theater Styles */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0c0205;
       color: #ffd79e;
       font-family: 'Silkscreen', monospace;
-      overflow-x: hidden;
     }
     
     .retro-font-numbers {
       font-family: 'VT323', monospace;
     }
 
-    /* Global Scanlines Overlay */
+    /* Global CRT Scanline Filter Over All Elements */
     .crt-global {
       position: fixed;
-      top: 0; left: 0; width: 100vw; height: 100vh;
-      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), 
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.04));
       background-size: 100% 4px, 6px 100%;
       pointer-events: none;
       z-index: 9999;
     }
 
-    /* CRT display logic */
+    /* Projection screen backdrop */
     .crt-screen {
       position: relative;
-      background: radial-gradient(circle, #fcf5df 0%, #d8c395 100%);
-      box-shadow: inset 0 0 35px rgba(0,0,0,0.5), 0 0 15px rgba(251, 242, 213, 0.25);
+      background: radial-gradient(circle, #fffae8 0%, #d8be8a 100%);
+      box-shadow: inset 0 0 50px rgba(0,0,0,0.65), 0 0 25px rgba(251, 242, 213, 0.35);
     }
 
-    /* Curtain elements styling */
-    .curtain-top {
-      background: linear-gradient(180deg, #5c0c16 0%, #2e0207 100%);
-      box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+    /* Custom Scrollbar for suggestions & lists */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #17040a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d97706;
+      border-radius: 4px;
     }
 
-    /* Film Reel animation */
-    @keyframes spin-slow {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+    /* Infinite Film Strip Scrolling Animation */
+    @keyframes scroll-film-vertical {
+      0% { background-position-y: 0px; }
+      100% { background-position-y: 512px; }
     }
-    .animate-spin-slow {
-      animation: spin-slow 25s linear infinite;
+    .film-strip-left, .film-strip-right {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 32px;
+      z-index: 15;
+      opacity: 0.35;
+      pointer-events: none;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="64" viewBox="0 0 32 64"><rect x="2" y="4" width="6" height="12" fill="%23ffd79e" opacity="0.6"/><rect x="24" y="4" width="6" height="12" fill="%23ffd79e" opacity="0.6"/><rect x="2" y="20" width="6" height="12" fill="%23ffd79e" opacity="0.6"/><rect x="24" y="20" width="6" height="12" fill="%23ffd79e" opacity="0.6"/><rect x="2" y="36" width="6" height="12" fill="%23ffd79e" opacity="0.6"/><rect x="24" y="36" width="6" height="12" fill="%23ffd79e" opacity="0.6"/><rect x="2" y="52" width="6" height="12" fill="%23ffd79e" opacity="0.6"/><rect x="24" y="52" width="6" height="12" fill="%23ffd79e" opacity="0.6"/><line x1="10" y1="0" x2="10" y2="64" stroke="%23ffd79e" stroke-width="2" stroke-dasharray="2,2" opacity="0.3"/><line x1="22" y1="0" x2="22" y2="64" stroke="%23ffd79e" stroke-width="2" stroke-dasharray="2,2" opacity="0.3"/></svg>');
+      background-repeat: repeat-y;
+      animation: scroll-film-vertical 8s linear infinite;
+    }
+    .film-strip-left { left: 8%; }
+    .film-strip-right { right: 8%; }
+
+    /* Curtains Swaying Animation */
+    @keyframes sway-left {
+      0%, 100% { transform: skewX(0deg); }
+      50% { transform: skewX(1deg); }
+    }
+    @keyframes sway-right {
+      0%, 100% { transform: skewX(0deg); }
+      50% { transform: skewX(-1deg); }
+    }
+    .curtain-sway-left {
+      animation: sway-left 6s ease-in-out infinite;
+    }
+    .curtain-sway-right {
+      animation: sway-right 6s ease-in-out infinite;
     }
 
-    /* Popcorn Machine Popping Kernels Animations */
-    @keyframes pop-kernel-1 {
-      0%, 100% { transform: translate(0, 0) scale(0.6); opacity: 0; }
-      20% { opacity: 1; }
-      50% { transform: translate(-15px, -35px) scale(1.1); }
-      80% { transform: translate(-25px, 5px) scale(0.9); opacity: 1; }
-      95% { opacity: 0; }
+    /* Marquee Bulbs Soft Pulsing/Flicker */
+    @keyframes bulb-flicker {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px #f59e0b); }
+      50% { opacity: 0.6; filter: drop-shadow(0 0 2px #f59e0b); }
     }
-    @keyframes pop-kernel-2 {
-      0%, 100% { transform: translate(0, 0) scale(0.6); opacity: 0; }
-      20% { opacity: 1; }
-      50% { transform: translate(15px, -45px) scale(1.2); }
-      80% { transform: translate(25px, 10px) scale(0.8); opacity: 1; }
-      95% { opacity: 0; }
+    .bulb-flicker-odd div:nth-child(odd), .bulb-flicker-even div:nth-child(even) {
+      animation: bulb-flicker 1.2s infinite ease-in-out;
     }
-    @keyframes pop-kernel-3 {
-      0%, 100% { transform: translate(0, 0) scale(0.6); opacity: 0; }
-      20% { opacity: 1; }
-      50% { transform: translate(0px, -50px) scale(1); }
-      80% { transform: translate(5px, 15px) scale(0.7); opacity: 1; }
-      95% { opacity: 0; }
+    .bulb-flicker-odd div:nth-child(even), .bulb-flicker-even div:nth-child(odd) {
+      animation: bulb-flicker 1.2s infinite ease-in-out 0.6s;
     }
 
-    .pop-1 { animation: pop-kernel-1 0.8s infinite ease-out; }
-    .pop-2 { animation: pop-kernel-2 1s infinite ease-out 0.2s; }
-    .pop-3 { animation: pop-kernel-3 1.2s infinite ease-out 0.5s; }
+    /* Projector Light Beam subtle pulsing */
+    @keyframes light-cone-pulse {
+      0%, 100% { opacity: 0.08; transform: rotate(-5deg) scale(0.98); }
+      50% { opacity: 0.14; transform: rotate(-5deg) scale(1.02); }
+    }
+    .projector-beam {
+      position: absolute;
+      top: -20%;
+      left: 50%;
+      width: 140%;
+      height: 140%;
+      background: radial-gradient(ellipse at center, rgba(255,250,232,0.6) 0%, rgba(255,250,232,0) 70%);
+      transform-origin: top center;
+      transform: rotate(-5deg);
+      pointer-events: none;
+      z-index: 5;
+      animation: light-cone-pulse 4s ease-in-out infinite;
+    }
 
-    /* Progressive clue reveal transition animation */
-    @keyframes reveal-clue {
-      0% { opacity: 0; transform: scale(0.9) translateY(8px); filter: brightness(2); }
+    /* Floating Dust/Atmospheric Particles */
+    @keyframes float-particles {
+      0% { transform: translateY(110vh) translateX(0) scale(1); opacity: 0; }
+      50% { opacity: 0.6; }
+      100% { transform: translateY(-10vh) translateX(50px) scale(0.5); opacity: 0; }
+    }
+    .particle {
+      position: fixed;
+      background-color: #ffd79e;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 8;
+      animation: float-particles 15s linear infinite;
+    }
+
+    /* Tactical Arcade Push buttons */
+    .arcade-btn {
+      position: relative;
+      box-shadow: 0 6px 0 #520912, 0 8px 16px rgba(0,0,0,0.6);
+      border: 3px solid #f59e0b;
+      transition: all 0.08s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .arcade-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #520912, 0 4px 8px rgba(0,0,0,0.6);
+    }
+    .arcade-btn::after {
+      content: '';
+      position: absolute;
+      top: 2px; left: 2px; right: 2px;
+      height: 25%;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    /* Screen hint lock reveal flash */
+    @keyframes flash-clue {
+      0% { opacity: 0; transform: scale(0.9) translateY(10px); filter: brightness(3); }
       100% { opacity: 1; transform: scale(1) translateY(0); filter: brightness(1); }
     }
     .reveal-animation {
-      animation: reveal-clue 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    /* Interactive Push UI Buttons */
-    .retro-btn {
-      box-shadow: 0 5px 0 #5c0f18;
-      transition: all 0.1s ease-in-out;
-    }
-    .retro-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #5c0f18;
+      animation: flash-clue 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between min-h-screen relative pb-20 pt-28">
+<body class="flex flex-col items-center justify-between min-h-screen relative p-4 overflow-hidden select-none">
 
-  <!-- GLOBAL SCANLINES FILTER -->
+  <!-- GLOBAL CRT SCANLINES -->
   <div class="crt-global"></div>
 
-  <!-- THEATER VALANCE CURTAINS (TOP) -->
-  <div class="fixed inset-x-0 top-0 h-24 curtain-top border-b-4 border-[#ffd79e]/30 flex flex-col justify-center px-6 z-40">
-    <div class="flex items-center justify-between w-full">
-      <div class="flex items-center gap-2">
-        <span class="text-xl">🎬</span>
-        <h1 class="text-xl font-bold tracking-widest text-[#ffd79e]">EMOVLE</h1>
-      </div>
-      
-      <!-- MODE SWITCHER TOGGLE -->
-      <div class="flex bg-[#120204] border-2 border-[#5c0f18] rounded-xl p-0.5 text-[9px] font-bold">
-        <button id="mode-daily" class="px-3 py-1.5 rounded-lg bg-[#5c0f18] text-[#ffd79e] transition-all">📅 DAILY</button>
-        <button id="mode-unlimited" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all">🎮 UNLIMITED</button>
-      </div>
+  <!-- ATMOSPHERIC PROJECTOR LIGHT BEAM -->
+  <div class="projector-beam"></div>
 
-      <div class="flex gap-2">
-        <div class="bg-[#120204] border-2 border-[#5c0f18] rounded-lg px-3 py-1 text-xs flex items-center gap-1.5 text-[#ffd79e]">
-          <span>⭐</span> <span id="streak-val" class="retro-font-numbers text-lg">0</span>
-        </div>
+  <!-- ATMOSPHERIC FLOATING PARTICLES (SPAWNED VIA CSS RUNTIME) -->
+  <div class="particle w-1.5 h-1.5" style="left: 15%; animation-delay: 0s; animation-duration: 18s;"></div>
+  <div class="particle w-2 h-2" style="left: 40%; animation-delay: 3s; animation-duration: 14s;"></div>
+  <div class="particle w-1 h-1" style="left: 65%; animation-delay: 7s; animation-duration: 20s;"></div>
+  <div class="particle w-2.5 h-2.5" style="left: 80%; animation-delay: 11s; animation-duration: 16s;"></div>
+
+  <!-- BACKING FILM STRIPS (LEFT & RIGHT) -->
+  <div class="film-strip-left"></div>
+  <div class="film-strip-right"></div>
+
+  <!-- DECORATIVE PIXEL VELVET CURTAINS (SIDE DRAPERIES) -->
+  <div class="fixed left-0 top-0 bottom-0 w-16 md:w-36 curtain-sway-left z-20 pointer-events-none flex flex-col" style="background: linear-gradient(90deg, #150204 0%, #47060f 40%, #7c0b1a 75%, #300308 100%); border-right: 4px solid #ffd79e; box-shadow: 10px 0 25px rgba(0,0,0,0.95);"></div>
+  <div class="fixed right-0 top-0 bottom-0 w-16 md:w-36 curtain-sway-right z-20 pointer-events-none flex flex-col" style="background: linear-gradient(270deg, #150204 0%, #47060f 40%, #7c0b1a 75%, #300308 100%); border-left: 4px solid #ffd79e; box-shadow: -10px 0 25px rgba(0,0,0,0.95);"></div>
+
+  <!-- HEADER ASSEMBLY: MARQUEE CONTROL HEADER -->
+  <header class="w-full max-w-4xl bg-gradient-to-b from-[#420911] to-[#1f0307] border-4 border-[#f59e0b] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 z-30 shadow-[0_0_30px_rgba(245,158,11,0.25)] relative">
+    
+    <!-- Bulb Trim Left Border -->
+    <div class="absolute -left-2 top-1/2 -translate-y-1/2 flex flex-col gap-2 bulb-flicker-odd">
+      <div class="w-2.5 h-2.5 rounded-full bg-amber-400"></div>
+      <div class="w-2.5 h-2.5 rounded-full bg-amber-400"></div>
+      <div class="w-2.5 h-2.5 rounded-full bg-amber-400"></div>
+    </div>
+    
+    <!-- Header Title Left Segment -->
+    <div class="flex items-center gap-3">
+      <span class="text-3xl filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">🎬</span>
+      <div class="flex flex-col">
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 filter drop-shadow-[0_2px_0_rgba(124,11,26,1)]">EMOVLE</h1>
+        <p class="text-[9px] tracking-wider text-amber-500/80 uppercase">The Arcade Cinema Game</p>
       </div>
     </div>
-  </div>
 
-  <!-- STAGE CURTAIN BACKGROUND -->
-  <div class="fixed left-0 top-24 bottom-0 w-12 md:w-24 z-30 pointer-events-none bg-[#3b060d]" style="background: linear-gradient(90deg, #1c0205 0%, #520912 60%, #30040a 100%); box-shadow: 5px 0 15px rgba(0,0,0,0.7); border-right: 3px solid #ffd79e33;"></div>
-  <div class="fixed right-0 top-24 bottom-0 w-12 md:w-24 z-30 pointer-events-none bg-[#3b060d]" style="background: linear-gradient(270deg, #1c0205 0%, #520912 60%, #30040a 100%); box-shadow: -5px 0 15px rgba(0,0,0,0.7); border-left: 3px solid #ffd79e33;"></div>
+    <!-- Center Mode Switcher Toggle Drawer -->
+    <div class="flex bg-[#0c0205] border-2 border-[#7c0b1a] rounded-xl p-1 text-[9px] font-bold shadow-inner">
+      <button id="mode-daily" class="px-4 py-2 rounded-lg bg-[#7c0b1a] text-[#ffd79e] transition-all tracking-widest border border-amber-500/30">📅 DAILY</button>
+      <button id="mode-unlimited" class="px-4 py-2 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all tracking-widest">🎮 UNLIMITED</button>
+    </div>
 
-  <!-- MAIN THEATER SCREEN AND GAME AREA -->
-  <main class="w-full max-w-xl px-4 flex flex-col items-center gap-5 z-10">
+    <!-- Right-Hand Highscore Counter -->
+    <div class="flex gap-2">
+      <div class="bg-[#0c0205] border-2 border-[#7c0b1a] rounded-xl px-4 py-1.5 flex items-center gap-2 text-[#ffd79e] shadow-[0_0_10px_rgba(0,0,0,0.8)]">
+        <span class="text-sm">⭐ STREAK:</span>
+        <span id="streak-val" class="retro-font-numbers text-2xl text-amber-400 leading-none">0</span>
+      </div>
+    </div>
 
-    <!-- Projection screen panel -->
-    <div class="w-full bg-[#1c080e] border-[6px] border-[#3a1d13] rounded-2xl p-4 shadow-[0_0_40px_rgba(0,0,0,0.9)] relative">
-      <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-[#520912] border-2 border-[#ffd79e]/50 rounded px-4 py-0.5 text-[9px] text-[#ffd79e] tracking-widest font-bold uppercase">
+    <!-- Bulb Trim Right Border -->
+    <div class="absolute -right-2 top-1/2 -translate-y-1/2 flex flex-col gap-2 bulb-flicker-even">
+      <div class="w-2.5 h-2.5 rounded-full bg-amber-400"></div>
+      <div class="w-2.5 h-2.5 rounded-full bg-amber-400"></div>
+      <div class="w-2.5 h-2.5 rounded-full bg-amber-400"></div>
+    </div>
+  </header>
+
+  <!-- MAIN ASSEMBLY: AUDITORIUM THEATER PROJECTION LAYER -->
+  <main class="w-full max-w-3xl flex flex-col items-center gap-4 z-20 my-auto">
+    
+    <!-- Master Screen Cabinet & Wooden Frame -->
+    <div class="w-full bg-[#26050a] border-[8px] border-[#502111] rounded-3xl p-5 shadow-[0_0_60px_rgba(0,0,0,1)] border-t-[12px] relative">
+      
+      <!-- Top Theater Frame Archway -->
+      <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-[#7c0b1a] border-2 border-[#ffd79e] rounded-full px-5 py-1 text-[9px] text-[#ffd79e] tracking-widest font-black uppercase shadow-lg">
         <span id="round-title">DAILY SCREENING</span> <span id="round-num" class="retro-font-numbers text-sm">1</span> / 5
       </div>
 
-      <!-- CRT Projection Display -->
-      <div class="crt-screen rounded-lg p-6 flex flex-col items-center justify-center gap-4 border-4 border-[#120709] mt-2 min-h-[220px]">
+      <!-- Projection Display Output Screen -->
+      <div class="crt-screen rounded-xl p-8 flex flex-col items-center justify-between border-4 border-[#0c0205] min-h-[250px] relative overflow-hidden">
         
-        <!-- Animated Emoji Display -->
-        <div class="flex flex-col items-center gap-4 text-center select-none w-full">
-          <div id="active-emojis" class="text-3xl md:text-4xl filter drop-shadow-[0_4px_4px_rgba(0,0,0,0.3)] tracking-widest">
+        <!-- Retro Projection Lines Graphic -->
+        <div class="absolute top-0 inset-x-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent pointer-events-none"></div>
+
+        <!-- Big Active Emojis Display Container -->
+        <div class="flex flex-col items-center gap-4 text-center select-none w-full relative z-10 my-auto">
+          <div id="active-emojis" class="text-4xl md:text-5xl filter drop-shadow-[0_4px_6px_rgba(0,0,0,0.4)] tracking-widest leading-relaxed">
             🎬🍿⭐
           </div>
-          <div id="unlock-hint-status" class="text-[9px] md:text-[10px] text-[#42331c] font-bold tracking-widest uppercase">
+          <div id="unlock-hint-status" class="text-[9px] md:text-[10px] text-[#553b1b] font-bold tracking-widest uppercase bg-[#ffd79e]/20 border border-[#553b1b]/30 px-3 py-1 rounded">
             Start guessing to unlock Next Acts!
           </div>
         </div>
 
-        <!-- Meta screen hints -->
-        <div id="screen-metadata" class="w-full border-t border-[#c6b185]/40 pt-3 text-[10px] font-bold text-[#44331d] flex flex-wrap justify-around gap-2 text-center">
+        <!-- Metadata Clue Bar -->
+        <div id="screen-metadata" class="w-full border-t border-[#44331d]/20 pt-4 text-[10px] font-bold text-[#44331d] flex flex-wrap justify-around gap-2 text-center relative z-10">
           <div id="scr-year" class="opacity-25 transition-all duration-500">📅 YEAR: <span id="scr-year-val" class="retro-font-numbers text-sm">????</span></div>
           <div id="scr-genre" class="opacity-25 transition-all duration-500">🎭 GENRE: <span id="scr-genre-val">????</span></div>
           <div id="scr-actor" class="opacity-25 transition-all duration-500">⭐ STAR: <span id="scr-actor-val">????</span></div>
@@ -168,42 +274,45 @@
       </div>
     </div>
 
-    <!-- Guesses Tracking Console -->
-    <div id="guesses-container" class="w-full max-w-md flex flex-col gap-1.5"></div>
+    <!-- User Action History Console -->
+    <div id="guesses-container" class="w-full max-w-lg flex flex-col gap-2"></div>
 
-    <!-- Active interactive area -->
-    <div id="interactive-area" class="w-full max-w-md flex flex-col gap-3">
+    <!-- Custom Control Panel / Dashboard Deck -->
+    <div id="interactive-area" class="w-full max-w-lg bg-gradient-to-b from-[#1c0205] to-[#0c0205] border-4 border-[#7c0b1a] rounded-2xl p-4 shadow-xl flex flex-col gap-4 relative">
+      
+      <!-- Styled Text Input Control -->
       <div class="relative">
         <input 
           id="guess-input" 
           type="text" 
           placeholder="Type your movie guess..." 
-          class="w-full bg-[#1c0205] border-2 border-[#5c0f18] rounded-xl px-4 py-3 text-sm text-[#ffd79e] placeholder-[#6b313b] focus:outline-none focus:border-[#d97706] tracking-wider"
+          class="w-full bg-[#050001] border-2 border-[#7c0b1a] rounded-xl px-4 py-3.5 text-sm text-[#ffd79e] placeholder-[#5c0f18] focus:outline-none focus:border-amber-400 tracking-wider shadow-inner"
           autocomplete="off"
         />
-        <div id="suggestions" class="absolute w-full bg-[#1c0205] border-2 border-[#5c0f18] rounded-lg mt-1 max-h-40 overflow-y-auto hidden z-40 text-sm"></div>
+        <!-- Input Autocomplete Dropdown suggestions list -->
+        <div id="suggestions" class="absolute w-full bg-[#0c0205] border-2 border-[#7c0b1a] rounded-lg mt-1 max-h-40 overflow-y-auto hidden z-40 text-sm shadow-2xl"></div>
       </div>
       
-      <!-- BUTTON SPLIT ROW -->
-      <div class="flex gap-2">
-        <button id="skip-btn" class="retro-btn flex-1 bg-slate-800 hover:bg-slate-700 text-[#ffd79e] font-bold py-3.5 rounded-xl border-2 border-slate-600 tracking-widest text-xs">
+      <!-- Dynamic tactile interaction layout button row -->
+      <div class="flex gap-3 w-full">
+        <button id="skip-btn" class="arcade-btn flex-1 bg-[#475569] hover:bg-[#64748b] text-[#ffd79e] font-bold py-3.5 rounded-xl tracking-widest text-xs">
           SKIP ➡️
         </button>
-        <button id="submit-btn" class="retro-btn flex-[2] bg-[#991b1b] hover:bg-[#b91c1c] text-[#ffd79e] font-bold py-3.5 rounded-xl border-2 border-[#d97706] tracking-widest text-xs">
+        <button id="submit-btn" class="arcade-btn flex-[2] bg-[#991b1b] hover:bg-[#b91c1c] text-[#ffd79e] font-bold py-3.5 rounded-xl tracking-widest text-xs">
           SUBMIT GUESS
         </button>
       </div>
     </div>
 
-    <!-- End game display panel -->
-    <div id="game-over" class="hidden w-full max-w-md bg-[#250811] border-4 border-[#d97706] rounded-2xl p-5 text-center flex flex-col gap-3 shadow-2xl z-30">
-      <h2 id="result-title" class="text-xl font-black tracking-widest"></h2>
+    <!-- Retro Win / Lose Modal Screen Overlay -->
+    <div id="game-over" class="hidden w-full max-w-lg bg-gradient-to-b from-[#3a060f] to-[#150205] border-4 border-amber-400 rounded-2xl p-6 text-center flex flex-col gap-4 shadow-[0_0_30px_rgba(245,158,11,0.4)] z-30">
+      <h2 id="result-title" class="text-2xl font-black tracking-widest"></h2>
       <p id="result-desc" class="text-xs text-[#fca5a5] leading-relaxed"></p>
-      <div class="flex gap-2 w-full justify-center">
-        <button id="share-btn" class="retro-btn flex-1 bg-emerald-700 hover:bg-emerald-600 text-[#ffd79e] font-bold py-3 rounded-xl border-2 border-[#6ee7b7] tracking-widest text-xs">
+      <div class="flex gap-3 w-full justify-center">
+        <button id="share-btn" class="arcade-btn flex-1 bg-emerald-800 hover:bg-emerald-700 text-[#ffd79e] font-bold py-3.5 rounded-xl tracking-widest text-xs">
           SHARE SCORE 📋
         </button>
-        <button id="next-unlimited-btn" class="retro-btn flex-1 hidden bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold py-3 rounded-xl border-2 border-[#ffd79e] tracking-widest text-xs">
+        <button id="next-unlimited-btn" class="arcade-btn flex-1 hidden bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold py-3.5 rounded-xl tracking-widest text-xs">
           NEXT FILM 🎬
         </button>
       </div>
@@ -211,23 +320,25 @@
 
   </main>
 
-  <!-- POPCORN MACHINE -->
-  <div class="fixed bottom-0 left-16 w-24 h-40 bg-gradient-to-t from-[#120204] to-[#3a060d] border-t-4 border-x-4 border-[#d97706] rounded-t-xl z-30 hidden sm:flex flex-col justify-end p-2 shadow-2xl">
-    <div class="h-24 w-full relative overflow-hidden bg-[#24050a] rounded border border-[#ffd79e]/30 flex flex-col justify-end items-center pb-2">
-      <div class="w-10 h-7 bg-gradient-to-b from-[#9ca3af] to-[#4b5563] rounded-b-lg border-t-4 border-[#f59e0b] relative z-20">
+  <!-- FOREGROUND SEAT SHADOW SHAPE DECORATION (IMMERSIVE ROW OF SEATS) -->
+  <div class="fixed bottom-0 inset-x-0 h-12 md:h-20 bg-repeat-x z-30 pointer-events-none" style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;64&quot; height=&quot;40&quot; viewBox=&quot;0 0 64 40&quot;><path d=&quot;M8 16c4 0 6-3 6-6V6c0-3-2-6-6-6S2 3 2 6v4c0 3 2 6 6 6zm48 0c4 0 6-3 6-6V6c0-3-2-6-6-6s-6 3-6 6v4c0 3 2 6 6 6zM32 20c4 0 6-3 6-6v-4c0-3-2-6-6-6s-6 3-6 6v4c0 3 2 6 6 6z&quot; fill=&quot;%23080002&quot;/><rect x=&quot;0&quot; y=&quot;16&quot; width=&quot;64&quot; height=&quot;24&quot; fill=&quot;%23030001&quot;/></svg>'); background-size: 64px auto;"></div>
+
+  <!-- POPCORN MACHINE INTERACTIVE DECOR -->
+  <div class="fixed bottom-0 left-24 w-24 h-44 bg-gradient-to-t from-[#0d0103] to-[#3a060d] border-t-4 border-x-4 border-amber-500 rounded-t-2xl z-20 hidden sm:flex flex-col justify-end p-2 shadow-2xl">
+    <div class="h-28 w-full relative overflow-hidden bg-[#24050a] rounded border border-amber-500/30 flex flex-col justify-end items-center pb-2">
+      <!-- Metallic Popper Kettle -->
+      <div class="w-10 h-7 bg-gradient-to-b from-slate-400 to-slate-600 rounded-b-lg border-t-4 border-[#f59e0b] relative z-20">
         <div class="absolute -top-3 left-2 w-2 h-2 bg-yellow-300 rounded-full pop-1"></div>
         <div class="absolute -top-4 left-4 w-2.5 h-2.5 bg-yellow-400 rounded-full pop-2"></div>
         <div class="absolute -top-2 left-6 w-2 h-2 bg-yellow-200 rounded-full pop-3"></div>
       </div>
+      <!-- Built-up popped corn on bottom -->
       <div class="absolute bottom-0 inset-x-0 h-4 bg-amber-400 opacity-90 rounded-t-md"></div>
     </div>
     <div class="text-[8px] text-[#ffd79e] tracking-widest font-bold text-center pt-2">POPCORN</div>
   </div>
 
-  <!-- Theater Seats Silhouette -->
-  <div class="fixed bottom-0 inset-x-0 h-10 md:h-14 bg-repeat-x z-20 pointer-events-none opacity-95" style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;64&quot; height=&quot;40&quot; viewBox=&quot;0 0 64 40&quot;><path d=&quot;M8 16c4 0 6-3 6-6V6c0-3-2-6-6-6S2 3 2 6v4c0 3 2 6 6 6zm48 0c4 0 6-3 6-6V6c0-3-2-6-6-6s-6 3-6 6v4c0 3 2 6 6 6zM32 20c4 0 6-3 6-6v-4c0-3-2-6-6-6s-6 3-6 6v4c0 3 2 6 6 6z&quot; fill=&quot;%23080103&quot;/><rect x=&quot;0&quot; y=&quot;16&quot; width=&quot;64&quot; height=&quot;24&quot; fill=&quot;%23030001&quot;/></svg>'); background-size: 64px auto;"></div>
-
-  <!-- GAME SCRIPTS -->
+  <!-- PLAYBACK SOUNDS ENGINE AND GAME LOOP CONTROLLER -->
   <script>
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
@@ -363,8 +474,8 @@
       nextUnlimitedBtn.classList.add("hidden");
 
       if (mode === 'daily') {
-        modeDailyBtn.className = "px-3 py-1.5 rounded-lg bg-[#5c0f18] text-[#ffd79e] transition-all";
-        modeUnlimitedBtn.className = "px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all";
+        modeDailyBtn.className = "px-4 py-2 rounded-lg bg-[#7c0b1a] text-[#ffd79e] transition-all border border-amber-500/30";
+        modeUnlimitedBtn.className = "px-4 py-2 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all";
         roundTitle.textContent = "DAILY SHOW";
         
         targetMovie = MOVIES[dayNumber % MOVIES.length];
@@ -374,8 +485,8 @@
 
         loadDailyState();
       } else {
-        modeUnlimitedBtn.className = "px-3 py-1.5 rounded-lg bg-[#5c0f18] text-[#ffd79e] transition-all";
-        modeDailyBtn.className = "px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all";
+        modeUnlimitedBtn.className = "px-4 py-2 rounded-lg bg-[#7c0b1a] text-[#ffd79e] transition-all border border-amber-500/30";
+        modeDailyBtn.className = "px-4 py-2 rounded-lg text-slate-500 hover:text-[#ffd79e] transition-all";
         roundTitle.textContent = "FREE REFILLS";
         
         let unlimitedStreak = parseInt(localStorage.getItem("emovle_unlimited_streak") || "0");
@@ -428,10 +539,10 @@
             const row = document.createElement("div");
             
             if (g === "[SKIPPED]") {
-              row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center bg-slate-950/60 border border-slate-700 text-slate-400`;
+              row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center bg-[#150204]/80 border-2 border-slate-700 text-slate-400`;
               row.innerHTML = `<span>[SKIPPED]</span> <span class="retro-font-numbers">⏭️ FAST FORWARD</span>`;
             } else {
-              row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center ${isCorrect ? 'bg-emerald-950 border border-emerald-500 text-emerald-300' : 'bg-red-950/80 border border-red-800 text-red-300'}`;
+              row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center ${isCorrect ? 'bg-emerald-950/80 border-2 border-emerald-500 text-emerald-300' : 'bg-red-950/80 border-2 border-red-800 text-red-300'}`;
               row.innerHTML = `<span>${g}</span> <span class="retro-font-numbers">${isCorrect ? '🏆 SOLVED' : '❌ WRONG'}</span>`;
             }
             guessesContainer.appendChild(row);
@@ -457,7 +568,7 @@
 
       matches.forEach(title => {
         const item = document.createElement("div");
-        item.className = "px-4 py-2 hover:bg-[#520912] cursor-pointer text-[#ffd79e] border-b border-[#2d0a11] last:border-none";
+        item.className = "px-4 py-2.5 hover:bg-[#520912] cursor-pointer text-[#ffd79e] border-b border-[#1c0205] last:border-none";
         item.textContent = title;
         item.onclick = () => { input.value = title; suggestions.classList.add("hidden"); playSound('click'); };
         suggestions.appendChild(item);
@@ -480,7 +591,7 @@
       const isCorrect = val.toLowerCase() === targetMovie.title.toLowerCase();
 
       const row = document.createElement("div");
-      row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center reveal-animation ${isCorrect ? 'bg-emerald-950 border border-emerald-500 text-emerald-300' : 'bg-red-950/80 border border-red-800 text-red-300'}`;
+      row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center reveal-animation ${isCorrect ? 'bg-emerald-950/80 border-2 border-emerald-500 text-emerald-300' : 'bg-red-950/80 border-2 border-red-800 text-red-300'}`;
       row.innerHTML = `<span>${val}</span> <span class="retro-font-numbers">${isCorrect ? '🏆 SOLVED' : '❌ WRONG'}</span>`;
       guessesContainer.appendChild(row);
 
@@ -513,7 +624,7 @@
       input.value = "";
 
       const row = document.createElement("div");
-      row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center bg-slate-950/60 border border-slate-700 text-slate-400 reveal-animation`;
+      row.className = `p-3 rounded-lg text-xs font-bold flex justify-between items-center bg-[#150204]/80 border-2 border-slate-700 text-slate-400 reveal-animation`;
       row.innerHTML = `<span>[SKIPPED]</span> <span class="retro-font-numbers">⏭️ FAST FORWARD</span>`;
       guessesContainer.appendChild(row);
 
@@ -543,22 +654,20 @@
       }
     }
 
-    // Progression Reveals with Class Triggered Animations
     function triggerClueUnlock(elementId, value) {
       const el = document.getElementById(elementId);
       const valEl = document.getElementById(elementId + "-val");
       
       valEl.textContent = value;
-      el.className = "reveal-animation text-amber-950 font-black"; // Flash reveal
+      el.className = "reveal-animation text-amber-950 font-black";
       setTimeout(() => {
-        el.className = "text-[#44331d] font-bold transition-all duration-500"; // Smooth fade to standard text
+        el.className = "text-[#44331d] font-bold transition-all duration-500";
       }, 600);
     }
 
     function syncUIFromGuessesCount() {
       const count = guesses.length;
       
-      // Animate active emoji text container transition
       activeEmojisDiv.classList.add("reveal-animation");
       setTimeout(() => activeEmojisDiv.classList.remove("reveal-animation"), 600);
 
